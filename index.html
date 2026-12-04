@@ -7,6 +7,13 @@
   <link rel="icon" type="image/jpeg" href="./IMG_3964_beb93e.jpeg" />
   <link rel="shortcut icon" type="image/jpeg" href="./IMG_3964_beb93e.jpeg" />
   <link rel="apple-touch-icon" href="./IMG_3964_beb93e.jpeg" />
+  <meta name="application-name" content="The Rustique POS" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rustique POS" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1e1410" />
+  <link id="dynamicManifest" rel="manifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet" />
@@ -4531,6 +4538,7 @@
       }
 
       document.addEventListener('DOMContentLoaded', () => {
+        initAppIconAndManifest();
         loadState();
         initAuth();
         initGalleryToggle();
@@ -4543,6 +4551,75 @@
         bindEvents();
         fetchWeather();
       });
+
+      function initAppIconAndManifest() {
+        const generateFallbackIcon = (size) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          // Deep Espresso Background
+          ctx.fillStyle = '#1e1410';
+          ctx.fillRect(0, 0, size, size);
+
+          // Gold Double Frame
+          const pad = Math.round(size * 0.08);
+          ctx.strokeStyle = '#b68c50';
+          ctx.lineWidth = Math.max(3, Math.round(size * 0.025));
+          ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
+
+          // Serif Monogram 'R'
+          ctx.fillStyle = '#fff8ed';
+          ctx.font = `700 ${Math.round(size * 0.54)}px Georgia, serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('R', size / 2, size * 0.48);
+
+          // Subtitle 'RUSTIQUE'
+          ctx.fillStyle = '#b68c50';
+          ctx.font = `700 ${Math.round(size * 0.095)}px sans-serif`;
+          ctx.fillText('RUSTIQUE', size / 2, size * 0.80);
+
+          return canvas.toDataURL('image/png');
+        };
+
+        const applyManifest = (iconHref, iconType) => {
+          const manifestObj = {
+            name: 'The Rustique Restaurant — Exodus Dining POS',
+            short_name: 'Rustique POS',
+            description: 'Boutique Restaurant POS & Billing System • Nuwara Eliya',
+            start_url: window.location.href,
+            scope: './',
+            display: 'standalone',
+            orientation: 'any',
+            background_color: '#1e1410',
+            theme_color: '#1e1410',
+            icons: [
+              { src: iconHref, sizes: '192x192', type: iconType, purpose: 'any maskable' },
+              { src: iconHref, sizes: '512x512', type: iconType, purpose: 'any maskable' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestEl = document.getElementById('dynamicManifest');
+          if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
+        };
+
+        const testImg = new Image();
+        testImg.onload = () => {
+          const absoluteLogoUrl = new URL('./IMG_3964_beb93e.jpeg', window.location.href).href;
+          applyManifest(absoluteLogoUrl, 'image/jpeg');
+        };
+        testImg.onerror = () => {
+          const generated512 = generateFallbackIcon(512);
+          document.querySelectorAll("link[rel*='icon']").forEach(el => {
+            el.href = generated512;
+            el.type = 'image/png';
+          });
+          applyManifest(generated512, 'image/png');
+        };
+        testImg.src = './IMG_3964_beb93e.jpeg';
+      }
     })();
   </script>
 </body>
