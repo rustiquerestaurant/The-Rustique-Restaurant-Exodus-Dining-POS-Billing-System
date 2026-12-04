@@ -1,0 +1,4546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Rustique Restaurant — Exodus Dining | Management &amp; Billing POS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. HIGH-CONTRAST LUXURY PALETTE & DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      --cream: #f3e8d7;
+      --paper: #fffdf8;
+      --parchment: #faf4e8;
+      --brown: #2b211b;
+      --espresso: #1e1410;
+      --gold: #b68c50;
+      --gold-deep: #966f38;
+      --muted: #6e5f51;
+      --line: #e2d4c0;
+      --green: #2f5d3a;
+      --green-bg: #e4f1e6;
+      --red: #9c3833;
+      --red-bg: #fbeae8;
+      --shadow: 0 12px 36px rgba(30, 20, 16, 0.12);
+      --shadow-soft: 0 6px 20px rgba(30, 20, 16, 0.07);
+      --ease-luxe: cubic-bezier(0.2, 0.75, 0.25, 1);
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(ellipse at 8% 0%, #fffaf2 0%, #f5ede0 48%, #ede1cf 100%);
+      color: var(--brown);
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes authArrive {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes itemArrive {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ==========================================================================
+       2. FULL-SCREEN DARK-GLASS ENTERPRISE LOGIN PORTAL
+       ========================================================================== */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: radial-gradient(ellipse at 50% 20%, #3a271c 0%, #1e1410 58%, #100a08 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+    }
+
+    .auth-card {
+      width: min(100%, 470px);
+      background: linear-gradient(180deg, #fffdf8 0%, #faf4e8 100%);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 34px 32px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.62);
+      animation: authArrive 0.36s var(--ease-luxe) both;
+    }
+
+    .auth-header-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid var(--gold);
+      padding-bottom: 12px;
+      margin-bottom: 22px;
+    }
+
+    .auth-header-strip span {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--gold-deep);
+      text-transform: uppercase;
+    }
+
+    .auth-brand {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .auth-mark {
+      width: 148px;
+      height: 88px;
+      border-radius: 12px;
+      border: 1.5px solid var(--gold);
+      background: #f7f0e2;
+      margin: 0 auto 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(30, 20, 16, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .auth-mark-fallback {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--espresso);
+      letter-spacing: 1px;
+    }
+
+    .auth-brand h2 {
+      font: 700 26px/1.2 var(--font-serif);
+      color: var(--espresso);
+    }
+
+    .auth-brand p {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .auth-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      color: var(--brown);
+      text-transform: uppercase;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid #cbb89d;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      color: var(--espresso);
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(182, 140, 80, 0.2);
+      outline: none;
+    }
+
+    .auth-error {
+      color: var(--red);
+      background: var(--red-bg);
+      border: 1px solid #e6b8b3;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .auth-footer-text {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 18px;
+      letter-spacing: 0.4px;
+    }
+
+    .auth-hint {
+      margin-top: 12px;
+      padding: 8px 12px;
+      background: #faf4e8;
+      border: 1px dashed #cbb89d;
+      border-radius: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       3. HIGH-CONTRAST SOLID ESPRESSO TOPBAR & SESSION CONTROLS
+       ========================================================================== */
+    .topbar {
+      background: #1e1410;
+      color: #fff8ed;
+      padding: 13px clamp(16px, 3.5vw, 42px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 8px 26px rgba(30, 20, 16, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .monogram {
+      width: 68px;
+      height: 48px;
+      border-radius: 9px;
+      border: 1.5px solid var(--gold);
+      background: #fffdf8;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .monogram img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .brand h1 {
+      font: 700 20px/1.18 var(--font-serif);
+      letter-spacing: 0.2px;
+      color: #fff8ed;
+    }
+
+    .brand p {
+      margin-top: 3px;
+      color: #e3cfa8;
+      font-size: 9.5px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .terminal-chip {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 248, 237, 0.25);
+      border-radius: 999px;
+      padding: 6px 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #fff8ed;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    .operator-badge {
+      background: #f3e8d7;
+      color: #1e1410;
+      border: 1.5px solid var(--gold);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .top-clock {
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      color: #f3e8d7;
+      padding: 0 4px;
+    }
+
+    .lock-btn {
+      border: 1.5px solid var(--gold);
+      color: #f3e8d7;
+      background: rgba(182, 140, 80, 0.22);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .lock-btn:hover {
+      background: var(--gold);
+      color: #1e1410;
+    }
+
+    .eod-header-btn {
+      border: 1.5px solid #8ec298;
+      color: #e4f1e6;
+      background: rgba(47, 93, 58, 0.35);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .eod-header-btn:hover {
+      background: #49664e;
+      color: #fff8ed;
+    }
+
+    .business-date-chip {
+      background: rgba(182, 140, 80, 0.2);
+      border: 1px solid rgba(182, 140, 80, 0.55);
+      color: #f4d399;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE, AMBIENT GALLERY & NAVIGATION TABS
+       ========================================================================== */
+    .wrap {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px clamp(14px, 3vw, 36px) 48px;
+    }
+
+    .gallery-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-caption {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .ambient-gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .ambient-card {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid #d8c7b0;
+      background: #e9decb;
+      height: 136px;
+      position: relative;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .ambient-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s var(--ease-luxe);
+    }
+
+    .ambient-card:hover img {
+      transform: scale(1.04);
+    }
+
+    .ambient-card .label {
+      position: absolute;
+      bottom: 0;
+      inset-x: 0;
+      padding: 10px 14px;
+      background: linear-gradient(0deg, rgba(30, 20, 16, 0.88) 0%, transparent 100%);
+      color: #fff8ed;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      border: 1.5px solid #d8c7b0;
+      background: var(--parchment);
+      color: var(--espresso);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12.5px;
+      transition: 0.2s var(--ease-luxe);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 2px 6px rgba(30, 20, 16, 0.05);
+    }
+
+    .tab:hover {
+      background: #efe4d2;
+      border-color: var(--gold);
+    }
+
+    .tab.active {
+      background: var(--espresso);
+      border-color: var(--espresso);
+      color: #fff8ed;
+      box-shadow: 0 6px 16px rgba(30, 20, 16, 0.22);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: itemArrive 0.24s var(--ease-luxe) both;
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .panel h2 {
+      font: 700 24px/1.2 var(--font-serif);
+      color: var(--espresso);
+      margin-bottom: 4px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    /* ==========================================================================
+       5. HIGH-CONTRAST BUTTON SYSTEM (ZERO WASHED-OUT STATES)
+       ========================================================================== */
+    .btn {
+      border: 1.5px solid transparent;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.18s var(--ease-luxe), box-shadow 0.18s, background-color 0.18s, border-color 0.18s;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(30, 20, 16, 0.16);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      background: #8a7c70 !important;
+      border-color: #8a7c70 !important;
+      color: #f7f1e7 !important;
+      opacity: 0.72;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Explicit Solid Espresso Primary Buttons */
+    .btn.primary {
+      background: #1e1410;
+      border-color: #1e1410;
+      color: #fff8ed;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: #2f2019;
+      border-color: var(--gold);
+      color: #fff8ed;
+    }
+
+    .btn.gold {
+      background: var(--gold);
+      border-color: var(--gold-deep);
+      color: #1e1410;
+    }
+
+    .btn.gold:hover:not(:disabled) {
+      background: #c59a5b;
+      color: #1e1410;
+    }
+
+    .btn.outline {
+      background: var(--parchment);
+      border-color: #cbb89d;
+      color: var(--espresso);
+    }
+
+    .btn.outline:hover:not(:disabled) {
+      background: #efe4d2;
+      border-color: var(--gold);
+      color: var(--espresso);
+    }
+
+    .btn.danger {
+      background: var(--red-bg);
+      border-color: #dfaca6;
+      color: var(--red);
+    }
+
+    .btn.danger:hover:not(:disabled) {
+      background: #f5d8d4;
+      border-color: var(--red);
+    }
+
+    .btn.small {
+      padding: 6px 13px;
+      font-size: 11.5px;
+    }
+
+    .pill-input {
+      width: 100%;
+      border: 1.5px solid #cbb89d;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: var(--espresso);
+      font-size: 13.5px;
+      font-weight: 500;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .pill-input::placeholder {
+      color: #8b7b6b;
+    }
+
+    .pill-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(182, 140, 80, 0.18);
+    }
+
+    /* ==========================================================================
+       6. POINT OF SALE (POS) — MENU GRID & STICKY LIVE CART
+       ========================================================================== */
+    .pos-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(355px, 0.85fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .search-bar-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-bar-wrap input {
+      padding-left: 38px;
+      border-radius: 999px;
+      background: #ffffff;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold-deep);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .category-pills {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .pill {
+      border: 1.5px solid #d8c7b0;
+      background: var(--parchment);
+      color: var(--espresso);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .pill:hover {
+      border-color: var(--gold);
+      background: #efe4d2;
+    }
+
+    .pill.active {
+      background: var(--espresso);
+      border-color: var(--espresso);
+      color: #fff8ed;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+      gap: 12px;
+    }
+
+    .menu-item {
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: #ffffff;
+      text-align: left;
+      padding: 14px;
+      min-height: 126px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: 0.18s var(--ease-luxe);
+      cursor: pointer;
+      animation: itemArrive 0.24s var(--ease-luxe) both;
+    }
+
+    .menu-item:hover:not(.unavailable) {
+      border-color: var(--gold);
+      background: var(--parchment);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(30, 20, 16, 0.1);
+    }
+
+    .menu-item.unavailable {
+      opacity: 0.56;
+      cursor: not-allowed;
+      background: #f5ede0;
+    }
+
+    .menu-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .menu-icon {
+      font-size: 19px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--cream);
+      border: 1px solid #d8c7b0;
+      display: grid;
+      place-items: center;
+    }
+
+    .avail-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .avail-tag.in {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid #b8d8be;
+    }
+
+    .avail-tag.out {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #e6b8b3;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--espresso);
+      line-height: 1.32;
+    }
+
+    .item-cat {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .menu-item-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #eee2d0;
+      padding-top: 8px;
+    }
+
+    .item-price {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--gold-deep);
+    }
+
+    .quick-add-plus {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--espresso);
+      color: #fff8ed;
+      border: 1px solid var(--espresso);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    /* Sticky Live Cart Panel */
+    .cart-panel {
+      position: sticky;
+      top: 86px;
+    }
+
+    .cart-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .pending-badge {
+      background: #f6ede0;
+      border: 1.5px dashed var(--gold-deep);
+      color: var(--espresso);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    /* High-Contrast Dine-in / Takeaway Segmented Toggle */
+    .order-type-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #efe4d2;
+      padding: 5px;
+      border-radius: 999px;
+      border: 1.5px solid #d5c2a6;
+      margin-bottom: 12px;
+    }
+
+    .order-type-btn {
+      border: none;
+      background: transparent;
+      color: #2b211b;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      transition: 0.18s;
+    }
+
+    .order-type-btn:hover:not(.active) {
+      background: rgba(255, 253, 248, 0.65);
+    }
+
+    .order-type-btn.active {
+      background: #1e1410;
+      color: #fff8ed;
+      box-shadow: 0 4px 12px rgba(30, 20, 16, 0.25);
+    }
+
+    .cart-empty {
+      border: 1.5px dashed #cbb89d;
+      background: var(--parchment);
+      border-radius: 14px;
+      padding: 32px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .cart-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--parchment);
+      border: 1.5px solid #e2d4c0;
+      border-radius: 12px;
+      align-items: center;
+    }
+
+    .qty {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 5px;
+    }
+
+    .qty button {
+      width: 26px;
+      height: 26px;
+      border: 1.5px solid #cbb89d;
+      background: #ffffff;
+      border-radius: 7px;
+      font-weight: 700;
+      color: var(--espresso);
+      transition: 0.15s;
+    }
+
+    .qty button:hover {
+      background: var(--espresso);
+      border-color: var(--espresso);
+      color: #fff8ed;
+    }
+
+    .totals {
+      border-top: 1.5px solid var(--line);
+      padding-top: 13px;
+      margin-top: 14px;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 6px 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .total-line strong {
+      color: var(--espresso);
+    }
+
+    .total-line.grand {
+      font-size: 19px;
+      font-weight: 700;
+      border-top: 1.5px dashed #cbb89d;
+      padding-top: 11px;
+      margin-top: 10px;
+      color: var(--espresso);
+    }
+
+    /* ==========================================================================
+       7. DASHBOARD, WEATHER WIDGET, TABLES & REPORTS
+       ========================================================================== */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      padding: 18px 20px;
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      border-radius: 15px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.2s var(--ease-luxe);
+    }
+
+    .stat:hover {
+      transform: translateY(-2px);
+    }
+
+    .stat span {
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .stat strong {
+      display: block;
+      font: 700 24px/1.2 var(--font-serif);
+      color: var(--espresso);
+      margin-top: 6px;
+    }
+
+    .stat small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .dash-split {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .weather-panel {
+      background: linear-gradient(165deg, #2b211b 0%, #1e1410 100%);
+      color: #fff8ed;
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .weather-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .weather-temp-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .weather-emoji {
+      font-size: 38px;
+      line-height: 1;
+    }
+
+    .weather-deg {
+      font: 700 34px/1 var(--font-serif);
+      color: #f4d399;
+    }
+
+    .weather-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(182, 140, 80, 0.35);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .weather-metrics span {
+      display: block;
+      font-size: 10px;
+      color: #d9c7ad;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .weather-metrics strong {
+      display: block;
+      font-size: 12.5px;
+      color: #fff8ed;
+      margin-top: 3px;
+    }
+
+    .forecast-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .forecast-cell {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(182, 140, 80, 0.25);
+      border-radius: 8px;
+      padding: 7px 3px;
+      text-align: center;
+    }
+
+    .forecast-cell .fc-day {
+      font-size: 10px;
+      color: #d9c7ad;
+      font-weight: 700;
+    }
+
+    .forecast-cell .fc-icon {
+      font-size: 16px;
+      margin: 4px 0;
+    }
+
+    .forecast-cell .fc-temp {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fff8ed;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    th, td {
+      text-align: left;
+      border-bottom: 1px solid #eadfce;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--brown);
+    }
+
+    th {
+      background: var(--parchment);
+      color: var(--espresso);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #fff9ef;
+    }
+
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid #b8d8be;
+      font-size: 10.5px;
+      padding: 4px 10px;
+      font-weight: 700;
+    }
+
+    .badge.gold {
+      background: #f6ede0;
+      color: var(--espresso);
+      border: 1px solid #d5bc94;
+    }
+
+    .badge.restricted {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #e6b8b3;
+    }
+
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      border-bottom: 1.5px solid var(--line);
+      padding-bottom: 12px;
+    }
+
+    .subtab {
+      border: 1.5px solid #d8c7b0;
+      background: #ffffff;
+      color: var(--espresso);
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: 0.18s;
+    }
+
+    .subtab:hover {
+      border-color: var(--gold);
+      background: var(--parchment);
+    }
+
+    .subtab.active {
+      background: var(--gold);
+      border-color: var(--gold-deep);
+      color: #1e1410;
+    }
+
+    .subview {
+      display: none;
+    }
+
+    .subview.active {
+      display: block;
+    }
+
+    .restricted-box {
+      background: #faf4e8;
+      border: 1.5px dashed #cbb89d;
+      border-radius: 14px;
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .restricted-box strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      color: var(--espresso);
+      margin-bottom: 6px;
+    }
+
+    .mgmt-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    /* ==========================================================================
+       8. SOLID HIGH-CONTRAST CHECKOUT & SETTLEMENT MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 13, 9, 0.78);
+      z-index: 1500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fffdf8;
+      border: 2px solid #b68c50;
+      border-radius: 18px;
+      padding: 24px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: authArrive 0.28s var(--ease-luxe) both;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55);
+      color: var(--espresso);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1.5px solid var(--line);
+      padding-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      font: 700 23px var(--font-serif);
+      color: #1e1410;
+    }
+
+    .summary-box {
+      background: #faf4e8;
+      border: 1.5px solid #d8c7b0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    /* Quick-Select Chips & Payment Mode Cards */
+    .chip-btn {
+      background: #f6ede0;
+      border: 1.5px solid #cbb89d;
+      color: #2b211b;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: 0.16s;
+    }
+
+    .chip-btn:hover {
+      background: #efe0c8;
+      border-color: var(--gold);
+    }
+
+    .chip-btn.active {
+      background: #1e1410;
+      border-color: #1e1410;
+      color: #fff8ed;
+    }
+
+    .pay-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pay-btn {
+      border: 1.5px solid #d8c7b0;
+      background: #faf4e8;
+      color: #1e1410;
+      padding: 11px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      transition: 0.18s;
+    }
+
+    .pay-btn:hover {
+      border-color: var(--gold);
+      background: #efe3cf;
+    }
+
+    .pay-btn.active {
+      background: #1e1410;
+      color: #fff8ed;
+      border-color: #b68c50;
+      box-shadow: 0 4px 12px rgba(30, 20, 16, 0.22);
+    }
+
+    .quick-chips {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .change-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .change-banner.ok {
+      background: var(--green-bg);
+      border: 1.5px solid #8ec298;
+      color: var(--green);
+    }
+
+    .change-banner.bad {
+      background: var(--red-bg);
+      border: 1.5px solid #e0a7a0;
+      color: var(--red);
+    }
+
+    /* ==========================================================================
+       9. EXECUTIVE BOUTIQUE INVOICE & SINGLE-PAGE PRINT ISOLATION
+       ========================================================================== */
+    .invoice-paper {
+      background: #fffdf8;
+      color: #1e1410;
+      border: 1.5px solid #d8c7b0;
+      border-top: 4px solid #b68c50;
+      border-radius: 10px;
+      padding: 26px 28px;
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .inv-head {
+      text-align: center;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1.5px solid #e2d4c0;
+    }
+
+    .inv-head img {
+      max-width: 126px;
+      max-height: 74px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #d8c7b0;
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    .inv-head h2 {
+      font: 700 24px/1.18 var(--font-serif);
+      color: #1e1410;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .inv-tagline {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #966f38;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .inv-contact {
+      font-size: 11px;
+      color: #5c4c3c;
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    /* 2-Column Warm Metadata Box */
+    .inv-meta-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 20px;
+      background: #faf4e8;
+      border: 1.5px solid #e2d4c0;
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      font-size: 12px;
+      color: #2b211b;
+    }
+
+    .inv-meta-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .inv-meta-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .inv-meta-item span {
+      color: #6e5f51;
+      font-weight: 600;
+    }
+
+    .inv-meta-item strong {
+      color: #1e1410;
+      font-weight: 700;
+    }
+
+    .inv-settled-pill {
+      display: inline-block;
+      background: #e4f1e6;
+      color: #2f5d3a;
+      border: 1px solid #96c79f;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    /* Crisp Full-Width Table Grid: 1fr 70px 120px 130px */
+    .inv-table {
+      border: 1.5px solid #e2d4c0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .inv-row-head,
+    .inv-row {
+      display: grid;
+      grid-template-columns: 1fr 70px 120px 130px;
+      align-items: center;
+      column-gap: 8px;
+      padding: 10px 14px;
+    }
+
+    .inv-row-head {
+      background: #1e1410;
+      color: #fff8ed;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+
+    .inv-row {
+      background: #ffffff;
+      border-bottom: 1px solid #ede2d2;
+      font-size: 12.5px;
+      color: #1e1410;
+    }
+
+    .inv-row:nth-child(even) {
+      background: #fffcf7;
+    }
+
+    .inv-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Right-Aligned Executive Summary Block */
+    .inv-summary-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .inv-total {
+      width: min(100%, 360px);
+    }
+
+    .inv-total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 4px;
+      font-size: 12.5px;
+      color: #4a3b2c;
+      font-weight: 600;
+    }
+
+    .inv-total-line strong {
+      color: #1e1410;
+      font-weight: 700;
+    }
+
+    .inv-grand-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #faf4e8;
+      border-top: 2px solid #1e1410;
+      border-bottom: 2px solid #1e1410;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e1410;
+    }
+
+    .inv-change-settled {
+      color: #2f5d3a !important;
+      font-weight: 700 !important;
+    }
+
+    .inv-settled-banner {
+      background: #e4f1e6;
+      border: 1.5px solid #96c79f;
+      color: #2f5d3a;
+      border-radius: 8px;
+      padding: 9px 12px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: #4a3b2c;
+      font-size: 12px;
+      border-top: 1.5px solid #e2d4c0;
+      padding-top: 14px;
+      line-height: 1.55;
+    }
+
+    .footer-note .tagline-italic {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1e1410;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 2500;
+      background: #1e1410;
+      color: #fff8ed;
+      border: 1.5px solid var(--gold);
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      animation: authArrive 0.24s var(--ease-luxe);
+    }
+
+    @media (max-width: 1020px) {
+      .pos-grid,
+      .dash-split,
+      .mgmt-grid {
+        grid-template-columns: 1fr;
+      }
+      .cart-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .ambient-gallery,
+      .field-grid,
+      .pay-grid,
+      .inv-meta-box {
+        grid-template-columns: 1fr;
+      }
+      .inv-row-head,
+      .inv-row {
+        grid-template-columns: 1fr 48px 86px 96px;
+        padding: 8px 10px;
+      }
+    }
+
+    /* ==========================================================================
+       10. CLEAN SINGLE-PAGE PRINT & PDF ISOLATION (NO BROWSER URL/DATE HEADERS)
+       ========================================================================== */
+    @media print {
+      @page {
+        size: auto;
+        margin: 0mm;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #1e1410 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .app,
+      #authScreen,
+      #checkoutModal,
+      #eodModal,
+      #userResetModal,
+      #toast,
+      .no-print {
+        display: none !important;
+      }
+
+      #invoiceModal {
+        position: static !important;
+        inset: auto !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      #invoiceModal .modal {
+        position: static !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+
+      #printArea {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 14mm 16mm !important;
+        border: none !important;
+        border-top: 5px solid #b68c50 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #fffdf8 !important;
+        height: auto !important;
+        overflow: visible !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      #printArea * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       FULL-SCREEN DARK-GLASS ENTERPRISE LOGIN PORTAL
+       ======================================================================== -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-header-strip">
+        <span>EXODUS HOSPITALITY ENGINE</span>
+        <span>POS TERMINAL #01</span>
+      </div>
+      <div class="auth-brand">
+        <div class="auth-mark" id="authLogoWrap">
+          <img src="IMG_3964_beb93e.jpeg" alt="The Rustique Restaurant Logo" onerror="this.style.display='none'; document.getElementById('authLogoFallback').classList.remove('hidden');" />
+          <span id="authLogoFallback" class="auth-mark-fallback hidden">R</span>
+        </div>
+        <h2>The Rustique POS</h2>
+        <p>Exodus Dining • Nuwara Eliya, Sri Lanka</p>
+      </div>
+
+      <form id="authForm">
+        <div class="auth-grid">
+          <div class="field">
+            <label for="authUsername">Operator Username</label>
+            <input type="text" id="authUsername" value="Shan" required placeholder="Enter assigned username" autocomplete="username" />
+          </div>
+
+          <div class="field">
+            <label for="authPin">Security Password / PIN</label>
+            <input type="password" id="authPin" placeholder="••••••••••••" required autocomplete="current-password" />
+          </div>
+        </div>
+
+        <div class="auth-error hidden" id="authError">Invalid username, password, or suspended account.</div>
+
+        <div style="margin-top: 18px;">
+          <button type="submit" class="btn primary" style="width: 100%; padding: 13px; border-radius: 10px; font-size: 14px;">
+            Start Shift &amp; Open Session
+          </button>
+        </div>
+      </form>
+      <div class="auth-hint">Staff accounts are provisioned exclusively by the System Administrator.</div>
+      <div class="auth-footer-text">The Rustique Restaurant • No. 62/A Bonavista Rd, Nuwara Eliya</div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN POS WORKSPACE
+       ======================================================================== -->
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="monogram">
+          <img src="IMG_3964_beb93e.jpeg" alt="The Rustique Logo" onerror="this.style.display='none'; document.getElementById('topLogoFallback').classList.remove('hidden');" />
+          <span id="topLogoFallback" class="hidden" style="font-family:var(--font-serif); font-weight:700; font-size:22px; color:#1e1410;">R</span>
+        </div>
+        <div>
+          <h1 id="topbarTitle">The Rustique Restaurant</h1>
+          <p id="topbarSubtitle">EXODUS DINING • NUWARA ELIYA</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="terminal-chip">
+          <span class="status-dot"></span>
+          <span>Terminal #01 Active</span>
+        </div>
+        <span class="business-date-chip" id="businessDateChip">Business Date: 2026-12-04</span>
+        <span class="operator-badge" id="currentUserBadge">System Administrator: Shan Perera</span>
+        <span class="top-clock" id="liveClock">--:--:--</span>
+        <button type="button" class="eod-header-btn hidden" id="headerEodBtn">🌙 Close Working Day</button>
+        <button type="button" class="lock-btn" id="lockSessionBtn">🔒 Lock Session</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- Collapsible Dining Gallery Showcase Strip -->
+      <div class="gallery-toolbar">
+        <span class="gallery-caption">No. 62/A Bonavista Rd, Nuwara Eliya • Boutique Four-Table Dining</span>
+        <button type="button" class="btn outline small" id="toggleGalleryBtn">Hide Dining Gallery</button>
+      </div>
+
+      <div class="ambient-gallery" id="ambientGallery">
+        <div class="ambient-card">
+          <img src="IMG_8892_beb93e.jpg" alt="Main Dining Room" onerror="this.parentElement.style.background='#3b2c23';" />
+          <div class="label">Main Dining Room</div>
+        </div>
+        <div class="ambient-card">
+          <img src="IMG_8893_beb93e.jpg" alt="Cozy Alcove Seating" onerror="this.parentElement.style.background='#4a372b';" />
+          <div class="label">Cozy Alcove Seating</div>
+        </div>
+        <div class="ambient-card">
+          <img src="IMG_8894_beb93e.jpg" alt="Exodus Dining Space" onerror="this.parentElement.style.background='#2f231c';" />
+          <div class="label">Exodus Dining Space</div>
+        </div>
+      </div>
+
+      <!-- 6 Navigation Modules (Reports & Settings Restricted to System Administrator) -->
+      <nav class="tabs" aria-label="POS Modules">
+        <button type="button" class="tab active" data-view="billingView">🍽️ Point of Sale</button>
+        <button type="button" class="tab" data-view="dashboardView">📊 Dashboard</button>
+        <button type="button" class="tab" data-view="historyView">🧾 Order History</button>
+        <button type="button" class="tab" data-view="manageMenuView">📋 Menu Admin</button>
+        <button type="button" class="tab admin-only-tab hidden" data-view="reportsView">📈 Reports &amp; EOD</button>
+        <button type="button" class="tab admin-only-tab hidden" data-view="settingsView">⚙️ Settings &amp; Users</button>
+      </nav>
+
+      <!-- ====================================================================
+           VIEW 1 (DEFAULT): POINT OF SALE (POS)
+           ==================================================================== -->
+      <section class="view active" id="billingView">
+        <div class="pos-grid">
+          <!-- Left: Search, 11 Category Pills & Visual Dish Cards -->
+          <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div>
+                <h2>Menu &amp; Culinary Selection</h2>
+                <p class="sub" style="margin-bottom:0;">Tap any dish or beverage to add immediately to the current bill</p>
+              </div>
+              <span class="badge gold" id="menuCountBadge">27 Items</span>
+            </div>
+
+            <div class="search-bar-wrap">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="menuSearch" class="pill-input" placeholder="Search dishes, drinks, or categories..." />
+            </div>
+
+            <div class="category-pills" id="categoryPills"></div>
+            <div class="menu-grid" id="menuGrid"></div>
+          </div>
+
+          <!-- Right: Sticky Live Cart Panel -->
+          <aside class="panel cart-panel">
+            <div class="cart-head-row">
+              <div>
+                <h2 style="margin-bottom:2px;">Current Order</h2>
+                <span style="font-size:11.5px; color:var(--muted); font-weight:600;">No service charge applied</span>
+              </div>
+              <span class="pending-badge" id="cartInvoiceBadge">Pending Settlement</span>
+            </div>
+
+            <!-- High-Contrast Dine-in / Takeaway Toggle -->
+            <div class="order-type-switch">
+              <button type="button" class="order-type-btn active" data-order-type="Dine-in">🍽️ Dine-in</button>
+              <button type="button" class="order-type-btn" data-order-type="Takeaway">🥡 Takeaway</button>
+            </div>
+
+            <!-- Optional Guest Name -->
+            <div style="margin-bottom:12px;">
+              <input type="text" id="orderCustomer" class="pill-input" placeholder="Guest Name (Optional)" />
+            </div>
+
+            <div id="cartContainer"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 2: DASHBOARD & LIVE NUWARA ELIYA WEATHER
+           ==================================================================== -->
+      <section class="view" id="dashboardView">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="font:700 25px var(--font-serif); color:var(--espresso);" id="dashHeading">Operations &amp; Revenue Overview</h2>
+            <p style="font-size:13px; color:var(--muted);" id="dashSubheading">Live shift performance and Nuwara Eliya highland conditions</p>
+          </div>
+          <button type="button" class="btn primary hidden" id="dashEodBtn">🌙 End-of-Day Closing &amp; Record Revenue</button>
+        </div>
+
+        <div class="stats" id="dashboardStats"></div>
+
+        <div class="dash-split">
+          <div class="panel" id="dashChartPanel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <h2>Daily Sales Trend (7 Days)</h2>
+                <p class="sub" style="margin-bottom:0;">Settled daily gross revenue</p>
+              </div>
+              <span class="badge gold" id="chartCurrencyTag">LKR</span>
+            </div>
+            <div id="salesChartWrap" style="width:100%; height:220px; margin-top:14px;"></div>
+          </div>
+
+          <!-- Live Nuwara Eliya Weather Widget -->
+          <div class="weather-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <span style="font-size:10px; letter-spacing:1.8px; text-transform:uppercase; color:#e5c384; font-weight:700;">Live Highland Weather</span>
+                <h2 style="color:#fff8ed; font-size:21px; margin-top:2px;">Nuwara Eliya • 1,868m</h2>
+              </div>
+              <button type="button" class="btn outline small" id="refreshWeatherBtn" style="padding:5px 11px; font-size:11px;">↻ Sync</button>
+            </div>
+
+            <div class="weather-top">
+              <div class="weather-temp-row">
+                <span class="weather-emoji" id="wIcon">⛅</span>
+                <div>
+                  <div class="weather-deg" id="wTemp">17°C</div>
+                  <div style="font-size:12.5px; color:#f3e8d7; font-weight:600; margin-top:3px;" id="wDesc">Loading forecast...</div>
+                </div>
+              </div>
+              <span id="wSource" style="font-size:10px; color:#e5c384; background:rgba(255,255,255,0.12); padding:4px 9px; border-radius:999px; font-weight:700;">Open-Meteo</span>
+            </div>
+
+            <div class="weather-metrics">
+              <div><span>Feels Like</span><strong id="wFeels">16°C</strong></div>
+              <div><span>Humidity</span><strong id="wHumidity">81%</strong></div>
+              <div><span>Wind</span><strong id="wWind">10 km/h</strong></div>
+              <div><span>Rain Prob.</span><strong id="wRain">30%</strong></div>
+            </div>
+
+            <div class="forecast-strip" id="wForecastStrip"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Recent Transactions</h2>
+          <p class="sub" id="dashTableSub">Overview of the latest completed bills</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr id="dashboardTableHead">
+                  <th>Invoice #</th>
+                  <th>Date &amp; Time</th>
+                  <th>Order Type</th>
+                  <th>Guest Name</th>
+                  <th>Payment</th>
+                  <th>Grand Total</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 3: ORDER HISTORY
+           ==================================================================== -->
+      <section class="view" id="historyView">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <div>
+              <h2>Order History &amp; Receipts</h2>
+              <p class="sub" id="historySub" style="margin-bottom:0;">Search settled invoices, verify EOD status, and reprint luxury bills anytime</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <input type="text" id="historySearch" class="pill-input" style="width:230px;" placeholder="Search INV-#, guest, date..." />
+              <select id="historyPaymentFilter" class="pill-input" style="width:185px;">
+                <option value="ALL">All Payment Modes</option>
+                <option value="Visa">Visa</option>
+                <option value="Mastercard">Mastercard</option>
+                <option value="American Express (Amex)">American Express (Amex)</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Cash (LKR)">Cash (LKR)</option>
+                <option value="Cash (USD)">Cash (USD)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr id="historyTableHead">
+                  <th>Invoice Number</th>
+                  <th>Business Date</th>
+                  <th>Order Type</th>
+                  <th>Guest Name</th>
+                  <th>Payment Mode</th>
+                  <th>EOD Status</th>
+                  <th>Grand Total</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="historyTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 4: MENU MANAGEMENT
+           ==================================================================== -->
+      <section class="view" id="manageMenuView">
+        <div class="mgmt-grid" id="manageMenuGrid">
+          <div class="panel" id="addMenuPanel">
+            <h2>Add New Dish / Item</h2>
+            <p class="sub">Add a new item directly to the live POS menu</p>
+
+            <form id="addMenuForm">
+              <div class="field-grid">
+                <div class="field full">
+                  <label for="newItemName">Dish / Beverage Name</label>
+                  <input type="text" id="newItemName" required placeholder="e.g., Highland Strawberry Crêpe" />
+                </div>
+                <div class="field">
+                  <label for="newItemCat">Category</label>
+                  <select id="newItemCat" required>
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Starters">Starters</option>
+                    <option value="Main Courses" selected>Main Courses</option>
+                    <option value="Pasta">Pasta</option>
+                    <option value="Sandwiches">Sandwiches</option>
+                    <option value="Burgers">Burgers</option>
+                    <option value="Desserts">Desserts</option>
+                    <option value="Hot Beverages">Hot Beverages</option>
+                    <option value="Cold Beverages">Cold Beverages</option>
+                    <option value="Fresh Juices">Fresh Juices</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="newItemPrice">Price (LKR)</label>
+                  <input type="number" id="newItemPrice" required min="10" step="10" placeholder="e.g., 1850" />
+                </div>
+                <div class="field full">
+                  <label for="newItemIcon">Visual Icon</label>
+                  <select id="newItemIcon">
+                    <option value="🍽️">🍽️ Main Plate</option>
+                    <option value="🥞">🥞 Breakfast / Pastry</option>
+                    <option value="🥣">🥣 Soup / Starter</option>
+                    <option value="🥩">🥩 Grill / Meat</option>
+                    <option value="🐟">🐟 Seafood / Trout</option>
+                    <option value="🍝">🍝 Pasta</option>
+                    <option value="🥪">🥪 Sandwich</option>
+                    <option value="🍔">🍔 Burger</option>
+                    <option value="🍰">🍰 Dessert</option>
+                    <option value="☕">☕ Hot Beverage</option>
+                    <option value="🥤">🥤 Cold Beverage</option>
+                    <option value="🍓">🍓 Fresh Juice</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="margin-top:16px;">
+                <button type="submit" class="btn primary" style="width:100%;">+ Add Item to POS Menu</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h2 id="menuAdminHeading">Live Menu &amp; Stock Availability</h2>
+            <p class="sub" id="menuAdminSub">Toggle In Stock / Unavailable status, adjust prices inline, or remove items</p>
+            <div class="table-wrap" style="max-height: 520px; overflow-y: auto;">
+              <table>
+                <thead>
+                  <tr id="manageMenuHead">
+                    <th>Dish / Beverage</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Availability</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="manageMenuTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 5: DEDICATED REPORTS SECTION (SYSTEM ADMINISTRATOR ONLY)
+           ==================================================================== -->
+      <section class="view" id="reportsView">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+          <div>
+            <h2 style="font:700 26px var(--font-serif); color:var(--espresso);">Executive Financial &amp; Day-End Reports</h2>
+            <p style="font-size:13px; color:var(--muted);">System Administrator Exclusive • Day-by-day captured revenue, live shift analytics, and audit exports</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn primary" id="reportsEodBtn">🌙 Close Working Day</button>
+            <button type="button" class="btn gold" id="exportDayByDayCsvBtn">⬇️ Export Day-by-Day CSV</button>
+          </div>
+        </div>
+
+        <div class="stats" id="reportsStats"></div>
+
+        <div class="panel">
+          <div class="subtabs" id="reportSubtabs">
+            <button type="button" class="subtab active" data-sub="repDayByDay">📅 Day-by-Day Revenue Ledger (EOD Closings)</button>
+            <button type="button" class="subtab" data-sub="repLiveShift">📊 Live / Unclosed Shift &amp; Top Menu Items</button>
+            <button type="button" class="subtab" data-sub="repAuditLog">🧾 Full Transaction Audit &amp; CSV Export</button>
+          </div>
+
+          <!-- Sub-report A: Day-by-Day Revenue Ledger -->
+          <div class="subview active" id="repDayByDay">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div>
+                <h3 style="font:700 19px var(--font-serif); color:var(--espresso);">Captured Day-by-Day Revenue Records</h3>
+                <p style="font-size:12.5px; color:var(--muted);">Permanent daily revenue closings recorded at the end of each working day</p>
+              </div>
+              <span class="badge gold" id="eodRecordCountBadge">0 Closed Days</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Working Date</th>
+                    <th>EOD Batch ID</th>
+                    <th>Closed By</th>
+                    <th>Orders</th>
+                    <th>Gross Sales</th>
+                    <th>Discounts</th>
+                    <th>Net Revenue</th>
+                    <th>Cash / Card Split</th>
+                    <th>Z-Report</th>
+                  </tr>
+                </thead>
+                <tbody id="eodLedgerTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sub-report B: Live / Unclosed Shift & Itemized Sales -->
+          <div class="subview" id="repLiveShift">
+            <div class="dash-split" style="margin-bottom:0;">
+              <div>
+                <h3 style="font:700 19px var(--font-serif); color:var(--espresso); margin-bottom:4px;">Current Open Business Day (<span id="repOpenDateLbl">2026-12-04</span>)</h3>
+                <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">Unclosed shift collections grouped by payment method</p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Payment Mode</th>
+                        <th>Bills</th>
+                        <th>Collected Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody id="reportsPaymentTable"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h3 style="font:700 19px var(--font-serif); color:var(--espresso); margin-bottom:4px;">Top Selling Dishes &amp; Beverages</h3>
+                <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">Ranked by total quantity sold across recorded orders</p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Menu Item</th>
+                        <th>Qty Sold</th>
+                        <th>Gross Revenue</th>
+                      </tr>
+                    </thead>
+                    <tbody id="topItemsTable"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-report C: Full Transaction Audit & Export -->
+          <div class="subview" id="repAuditLog">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div>
+                <h3 style="font:700 19px var(--font-serif); color:var(--espresso);">Full Transaction Audit Ledger</h3>
+                <p style="font-size:12.5px; color:var(--muted);">Filter all transactions by working business date and export to CSV</p>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <input type="date" id="auditDateFilter" class="pill-input" style="width:180px;" />
+                <button type="button" class="btn outline small" id="clearAuditDateBtn">All Dates</button>
+                <button type="button" class="btn gold small" id="exportAuditCsvBtn">⬇️ Export Filtered CSV</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Invoice #</th>
+                    <th>Business Date</th>
+                    <th>Timestamp</th>
+                    <th>Type</th>
+                    <th>Guest</th>
+                    <th>Payment</th>
+                    <th>Net Total</th>
+                    <th>EOD Batch</th>
+                  </tr>
+                </thead>
+                <tbody id="auditLedgerTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 6: SETTINGS & SYSTEM ADMIN USER CREATION
+           ==================================================================== -->
+      <section class="view" id="settingsView">
+        <div class="mgmt-grid">
+          <!-- Left: System Admin-Only Staff User Creation -->
+          <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <h2>Create Staff Account</h2>
+              <span class="badge gold">Admin Only</span>
+            </div>
+            <p class="sub">Only the System Administrator can create login credentials for staff members</p>
+
+            <form id="createUserForm">
+              <div class="field-grid">
+                <div class="field full">
+                  <label for="newStaffFullName">Staff Full Name</label>
+                  <input type="text" id="newStaffFullName" required placeholder="e.g., Kasun Silva" />
+                </div>
+                <div class="field">
+                  <label for="newStaffUsername">Login Username</label>
+                  <input type="text" id="newStaffUsername" required placeholder="e.g., Kasun" />
+                </div>
+                <div class="field">
+                  <label for="newStaffRole">Assigned Role</label>
+                  <select id="newStaffRole" required>
+                    <option value="Cashier">Cashier</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Kitchen">Kitchen</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="newStaffPassword">Password / PIN</label>
+                  <input type="text" id="newStaffPassword" required minlength="4" placeholder="Min 4 chars" />
+                </div>
+                <div class="field">
+                  <label for="newStaffStatus">Account Status</label>
+                  <select id="newStaffStatus">
+                    <option value="active" selected>Active</option>
+                    <option value="disabled">Disabled</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="margin-top:16px;">
+                <button type="submit" class="btn primary" style="width:100%;">+ Create Staff User Account</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right: Staff Directory & Restaurant Configuration -->
+          <div style="display:flex; flex-direction:column; gap:20px;">
+            <div class="panel">
+              <h2>Staff Accounts &amp; Permissions Directory</h2>
+              <p class="sub">Non-admin roles (Manager, Cashier, Kitchen) operate POS &amp; Menu without access to revenue or reports</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Full Name</th>
+                      <th>Username</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th>Account Controls</th>
+                    </tr>
+                  </thead>
+                  <tbody id="staffUsersTable"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h2>Restaurant &amp; Invoice Settings</h2>
+              <p class="sub">Configure establishment details, VAT rate, USD conversion rate, and active working date</p>
+
+              <form id="settingsForm">
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="cfgName">Restaurant Name</label>
+                    <input type="text" id="cfgName" required />
+                  </div>
+                  <div class="field">
+                    <label for="cfgSub">Subtitle / Tagline</label>
+                    <input type="text" id="cfgSub" required />
+                  </div>
+                  <div class="field full">
+                    <label for="cfgAddress">Address &amp; Contact Line</label>
+                    <input type="text" id="cfgAddress" required />
+                  </div>
+                  <div class="field">
+                    <label for="cfgCurrency">Currency Code</label>
+                    <input type="text" id="cfgCurrency" required />
+                  </div>
+                  <div class="field">
+                    <label for="cfgTax">Govt Tax / VAT (%)</label>
+                    <input type="number" id="cfgTax" min="0" max="50" step="0.5" required />
+                  </div>
+                  <div class="field">
+                    <label for="cfgUsdRate">USD Exchange Rate (1 USD = ? LKR)</label>
+                    <input type="number" id="cfgUsdRate" min="50" max="2000" step="1" required />
+                  </div>
+                  <div class="field">
+                    <label for="cfgActiveDate">Current Working Business Date</label>
+                    <input type="date" id="cfgActiveDate" required />
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px;">
+                  <button type="submit" class="btn primary">Save Settings</button>
+                  <button type="button" class="btn danger" id="resetDataBtn">Reset Demo Data</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       CHECKOUT & MULTI-CURRENCY SETTLEMENT MODAL
+       ======================================================================== -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2>Settle Order &amp; Generate Bill</h2>
+          <span style="font-size:12px; color:var(--muted);">Unique INV-XXXX locks upon payment confirmation</span>
+        </div>
+        <button type="button" class="btn outline small" onclick="window.closeModal('checkoutModal')">Close</button>
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label for="checkoutDiscountPct">Optional Discount (%) — Shown on Receipt Only If &gt; 0%</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="number" id="checkoutDiscountPct" value="0" min="0" max="100" step="0.5" style="flex:1;" />
+          <button type="button" class="chip-btn active" data-disc="0" onclick="window.setQuickDiscount(0)">0%</button>
+          <button type="button" class="chip-btn" data-disc="5" onclick="window.setQuickDiscount(5)">5%</button>
+          <button type="button" class="chip-btn" data-disc="10" onclick="window.setQuickDiscount(10)">10%</button>
+          <button type="button" class="chip-btn" data-disc="15" onclick="window.setQuickDiscount(15)">15%</button>
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <div class="total-line"><span>Order Subtotal</span><strong id="chkSubtotal">LKR 0.00</strong></div>
+        <div class="total-line hidden" id="chkDiscountRow"><span id="chkDiscountLabel">Discount (0%)</span><strong id="chkDiscountAmount" style="color:var(--green);">- LKR 0.00</strong></div>
+        <div class="total-line hidden" id="chkVatRow"><span id="chkVatLabel">Govt Tax / VAT (0%)</span><strong id="chkVatAmount">LKR 0.00</strong></div>
+        <div class="total-line grand" style="margin-bottom:0;"><span>Grand Total Due</span><span id="chkGrandTotal">LKR 0.00</span></div>
+      </div>
+
+      <div class="field" style="margin-bottom:8px;">
+        <label>Select Payment Method</label>
+      </div>
+      <div class="pay-grid" id="payModesGrid">
+        <button type="button" class="pay-btn active" data-mode="Visa">💳 Visa</button>
+        <button type="button" class="pay-btn" data-mode="Mastercard">💳 Mastercard</button>
+        <button type="button" class="pay-btn" data-mode="American Express (Amex)">💳 Amex</button>
+        <button type="button" class="pay-btn" data-mode="Bank Transfer">🏦 Bank Transfer</button>
+        <button type="button" class="pay-btn" data-mode="Cash (LKR)">💵 Cash (LKR)</button>
+        <button type="button" class="pay-btn" data-mode="Cash (USD)">💲 Cash (USD)</button>
+      </div>
+
+      <!-- Cash (LKR) Tendered & Change Due -->
+      <div id="cashLkrPanel" class="summary-box hidden">
+        <div class="field">
+          <label for="tenderedLkrInput">Cash Tendered by Guest (LKR)</label>
+          <input type="number" id="tenderedLkrInput" min="0" step="10" placeholder="Enter cash amount received (e.g., 1500)" />
+        </div>
+        <div class="quick-chips" id="quickLkrChips"></div>
+        <div class="change-banner bad" id="lkrChangeBanner">
+          <span>Insufficient Cash Shortfall:</span>
+          <span>LKR 0.00</span>
+        </div>
+      </div>
+
+      <!-- Cash (USD) Tendered & Automatic Conversion -->
+      <div id="cashUsdPanel" class="summary-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12.5px;">
+          <span style="color:var(--muted); font-weight:600;" id="usdRateNote">1 USD = 300 LKR</span>
+          <strong style="color:var(--espresso); font-size:14px;" id="chkUsdTotal">$0.00 USD</strong>
+        </div>
+        <div class="field">
+          <label for="tenderedUsdInput">Cash Tendered by Guest (USD)</label>
+          <input type="number" id="tenderedUsdInput" min="0" step="1" placeholder="Enter USD cash received" />
+        </div>
+        <div class="change-banner bad" id="usdChangeBanner">
+          <span>Insufficient USD Shortfall:</span>
+          <span>$0.00 USD</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn primary" id="confirmSettleBtn" style="width:100%; padding:13px; margin-top:6px; font-size:14px;">
+        ✓ Confirm Payment &amp; Print Receipt
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       END-OF-DAY (EOD) CLOSING MODAL (SYSTEM ADMINISTRATOR ONLY)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="eodModal">
+    <div class="modal" style="max-width:580px;">
+      <div class="modal-head">
+        <div>
+          <h2>End-of-Day Closing &amp; Revenue Capture</h2>
+          <span style="font-size:12px; color:var(--muted); font-weight:500;">Locks settled bills into permanent day-by-day revenue ledger</span>
+        </div>
+        <button type="button" class="btn outline small" onclick="window.closeModal('eodModal')">Close</button>
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label for="eodTargetDateSelect">Select Unclosed Working Business Date to Close</label>
+        <select id="eodTargetDateSelect"></select>
+      </div>
+
+      <div class="summary-box" id="eodSummaryBox"></div>
+
+      <div class="field" style="margin-bottom:16px;">
+        <label for="eodNotesInput">Shift Closing Notes / Cash Drawer Verification (Optional)</label>
+        <input type="text" id="eodNotesInput" placeholder="e.g., Cash drawer balanced and verified by Shan" />
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn outline" style="flex:1;" onclick="closeModal('eodModal')">Cancel</button>
+        <button type="button" class="btn primary" id="confirmEodBtn" style="flex:2; padding:13px;">
+          🌙 Close Working Day &amp; Record Revenue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       STAFF PASSWORD / PIN RESET MODAL (SYSTEM ADMINISTRATOR ONLY)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="userResetModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <div>
+          <h2>Reset Staff Password / PIN</h2>
+          <span style="font-size:12px; color:var(--muted);" id="resetUserTargetLabel">Updating credentials</span>
+        </div>
+        <button type="button" class="btn outline small" onclick="window.closeModal('userResetModal')">Close</button>
+      </div>
+      <form id="userResetForm">
+        <input type="hidden" id="resetUserIdInput" />
+        <div class="field" style="margin-bottom:16px;">
+          <label for="resetNewPassInput">New Password / PIN (Min 4 characters)</label>
+          <input type="text" id="resetNewPassInput" required minlength="4" placeholder="Enter new password or PIN" />
+        </div>
+        <button type="submit" class="btn primary" style="width:100%;">Update Staff Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       EXECUTIVE BOUTIQUE INVOICE / Z-REPORT MODAL (SINGLE-PAGE PRINT ISOLATED)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="invoiceModal">
+    <div class="modal" style="max-width:760px;">
+      <div class="modal-head no-print">
+        <h2 id="invoiceModalTitle">Executive Guest Invoice</h2>
+        <button type="button" class="btn outline small" onclick="window.closeModal('invoiceModal')">Close</button>
+      </div>
+      <div class="invoice-paper" id="printArea"></div>
+      <div class="no-print" style="display:flex; gap:10px; margin-top:16px;">
+        <button type="button" class="btn outline" style="flex:1;" onclick="window.closeModal('invoiceModal')">Done</button>
+        <button type="button" class="btn primary" style="flex:1.8;" onclick="window.print()">🖨️ Print Document / Save Single-Page PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       MODULAR ES6+ POS & BILLING ENGINE — THE RUSTIQUE RESTAURANT
+       ========================================================================== */
+    (() => {
+      'use strict';
+
+      const KEYS = {
+        AUTH: 'rustique_exec_auth_v4',
+        USERS: 'rustique_users',
+        DAY_ENDS: 'rustique_day_ends',
+        MENU: 'rustique_exec_menu_v4',
+        ORDERS: 'rustique_exec_orders_v4',
+        CONFIG: 'rustique_exec_config_v4',
+        WEATHER: 'rustique_exec_weather_v4',
+        GALLERY: 'rustique_exec_gallery_v4'
+      };
+
+      const CATEGORIES = [
+        'All',
+        'Breakfast',
+        'Starters',
+        'Main Courses',
+        'Pasta',
+        'Sandwiches',
+        'Burgers',
+        'Desserts',
+        'Hot Beverages',
+        'Cold Beverages',
+        'Fresh Juices'
+      ];
+
+      function getLocalDateStr(dateObj = new Date()) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDaysToDateStr(dateStr, days) {
+        const parts = dateStr.split('-').map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        dt.setDate(dt.getDate() + days);
+        return getLocalDateStr(dt);
+      }
+
+      const DEFAULT_CONFIG = {
+        name: 'THE RUSTIQUE RESTAURANT',
+        sub: 'EXODUS DINING • NUWARA ELIYA',
+        address: 'No. 62/A Bonavista Rd, Nuwara Eliya, Sri Lanka • Tel: +94 71 698 6611 • www.therustiquerestaurant.com',
+        currency: 'LKR',
+        tax: 0,
+        usdRate: 300,
+        activeBusinessDate: getLocalDateStr()
+      };
+
+      const DEFAULT_USERS = [
+        {
+          id: 'usr-admin-shan',
+          fullName: 'Shan Perera',
+          username: 'Shan',
+          password: 'Sherry@1121#',
+          role: 'System Administrator',
+          status: 'active',
+          isPrimaryAdmin: true,
+          createdAt: '2026-12-01T08:00:00.000Z'
+        }
+      ];
+
+      const DEFAULT_MENU = [
+        // Breakfast
+        { id: 101, name: 'Traditional Sri Lankan Hopper & Sambol Platter', cat: 'Breakfast', price: 1450, icon: '🥞', available: true },
+        { id: 102, name: 'String Hoppers with Chicken Curry & Pol Sambol', cat: 'Breakfast', price: 1650, icon: '🍛', available: true },
+        { id: 103, name: 'Highland Berry & Honey Waffle Stack', cat: 'Breakfast', price: 1750, icon: '🧇', available: true },
+        { id: 104, name: 'Exodus English Highland Breakfast', cat: 'Breakfast', price: 2250, icon: '🍳', available: true },
+
+        // Starters
+        { id: 105, name: 'Woodfired Garlic Herb & Tomato Bruschetta', cat: 'Starters', price: 1150, icon: '🥖', available: true },
+        { id: 106, name: 'Roasted Nuwara Eliya Pumpkin & Ginger Soup', cat: 'Starters', price: 1100, icon: '🥣', available: true },
+        { id: 107, name: 'Crispy Devilled Highland Calamari', cat: 'Starters', price: 1950, icon: '🦑', available: true },
+
+        // Main Courses
+        { id: 108, name: 'Boutique Sri Lankan Rice & Curry Feast', cat: 'Main Courses', price: 2650, icon: '🍛', available: true },
+        { id: 109, name: 'Ceylon Black Pepper Pork Belly & Herb Mash', cat: 'Main Courses', price: 3250, icon: '🥩', available: true },
+        { id: 110, name: 'Pan-Seared Highland Trout with Lemon Butter', cat: 'Main Courses', price: 3650, icon: '🐟', available: true },
+        { id: 111, name: 'Slow-Roasted Herb Half Chicken', cat: 'Main Courses', price: 2950, icon: '🍗', available: true },
+
+        // Pasta
+        { id: 112, name: 'Creamy Wild Mushroom & Truffle Pasta', cat: 'Pasta', price: 2350, icon: '🍝', available: true },
+        { id: 113, name: 'Spaghetti Aglio e Olio with Chargrilled Prawns', cat: 'Pasta', price: 2750, icon: '🍤', available: true },
+
+        // Sandwiches
+        { id: 114, name: 'The Rustique Triple-Decker Club Sandwich', cat: 'Sandwiches', price: 1850, icon: '🥪', available: true },
+        { id: 115, name: 'Smoked Chicken & Caramelized Onion Panini', cat: 'Sandwiches', price: 1750, icon: '🥖', available: true },
+
+        // Burgers
+        { id: 116, name: 'Rustic Artisan Highland Beef Burger', cat: 'Burgers', price: 2450, icon: '🍔', available: true },
+        { id: 117, name: 'Crispy Buttermilk Spiced Chicken Burger', cat: 'Burgers', price: 2150, icon: '🍔', available: true },
+
+        // Desserts
+        { id: 118, name: 'Warm Valrhona Chocolate Lava Cake', cat: 'Desserts', price: 1450, icon: '🍰', available: true },
+        { id: 119, name: 'Nuwara Eliya Fresh Strawberry & Cream Tart', cat: 'Desserts', price: 1350, icon: '🍓', available: true },
+        { id: 120, name: 'Ceylon Kithul Treacle & Curd Parfait', cat: 'Desserts', price: 1150, icon: '🍨', available: true },
+
+        // Hot Beverages
+        { id: 121, name: 'Single-Estate Nuwara Eliya BOPF Tea Pot', cat: 'Hot Beverages', price: 750, icon: '🫖', available: true },
+        { id: 122, name: 'Spiced Ceylon Cinnamon Cappuccino', cat: 'Hot Beverages', price: 950, icon: '☕', available: true },
+        { id: 123, name: 'Velvet Highland Hot Chocolate', cat: 'Hot Beverages', price: 1050, icon: '🍫', available: true },
+
+        // Cold Beverages
+        { id: 124, name: 'Signature Iced Coffee with Vanilla Cream', cat: 'Cold Beverages', price: 950, icon: '🥤', available: true },
+        { id: 125, name: 'Peach & Ceylon Earl Grey Iced Tea', cat: 'Cold Beverages', price: 850, icon: '🧊', available: true },
+
+        // Fresh Juices
+        { id: 126, name: 'Fresh Nuwara Eliya Highland Strawberry Juice', cat: 'Fresh Juices', price: 980, icon: '🍓', available: true },
+        { id: 127, name: 'Freshly Pressed Passion Fruit & Lime Juice', cat: 'Fresh Juices', price: 880, icon: '🍹', available: true }
+      ];
+
+      function createSeedOrders() {
+        const today = getLocalDateStr();
+        const yesterday = addDaysToDateStr(today, -1);
+        const now = Date.now();
+        return [
+          {
+            id: 'INV-8419',
+            businessDate: yesterday,
+            timestamp: new Date(now - 26 * 3600000).toISOString(),
+            servedBy: 'Shan Perera',
+            orderType: 'Dine-in',
+            customer: 'H. Jayawardena',
+            items: [
+              { id: 110, name: 'Pan-Seared Highland Trout with Lemon Butter', price: 3650, qty: 2 },
+              { id: 121, name: 'Single-Estate Nuwara Eliya BOPF Tea Pot', price: 750, qty: 2 }
+            ],
+            subtotal: 8800,
+            discountPct: 0,
+            discountAmount: 0,
+            taxPct: 0,
+            taxAmount: 0,
+            total: 8800,
+            paymentMode: 'Mastercard',
+            tenderedInfo: null,
+            changeGiven: null,
+            settlementStatus: 'SETTLED',
+            eodBatchId: null
+          },
+          {
+            id: 'INV-8421',
+            businessDate: today,
+            timestamp: new Date(now - 45 * 60000).toISOString(),
+            servedBy: 'Shan Perera',
+            orderType: 'Dine-in',
+            customer: 'A. Perera',
+            items: [
+              { id: 108, name: 'Boutique Sri Lankan Rice & Curry Feast', price: 2650, qty: 2 },
+              { id: 121, name: 'Single-Estate Nuwara Eliya BOPF Tea Pot', price: 750, qty: 1 }
+            ],
+            subtotal: 6050,
+            discountPct: 0,
+            discountAmount: 0,
+            taxPct: 0,
+            taxAmount: 0,
+            total: 6050,
+            paymentMode: 'Visa',
+            tenderedInfo: null,
+            changeGiven: null,
+            settlementStatus: 'SETTLED',
+            eodBatchId: null
+          },
+          {
+            id: 'INV-8422',
+            businessDate: today,
+            timestamp: new Date(now - 135 * 60000).toISOString(),
+            servedBy: 'Shan Perera',
+            orderType: 'Dine-in',
+            customer: 'Claire & Thomas',
+            items: [
+              { id: 106, name: 'Roasted Nuwara Eliya Pumpkin & Ginger Soup', price: 1100, qty: 1 }
+            ],
+            subtotal: 1100,
+            discountPct: 0,
+            discountAmount: 0,
+            taxPct: 0,
+            taxAmount: 0,
+            total: 1100,
+            paymentMode: 'Cash (LKR)',
+            tenderedInfo: 'LKR 1,500.00',
+            changeGiven: 'LKR 400.00',
+            settlementStatus: 'SETTLED',
+            eodBatchId: null
+          }
+        ];
+      }
+
+      const state = {
+        users: [],
+        dayEnds: [],
+        menu: [],
+        orders: [],
+        config: { ...DEFAULT_CONFIG },
+        currentUser: null,
+        activeCategory: 'All',
+        orderType: 'Dine-in',
+        cart: [],
+        checkout: {
+          discountPct: 0,
+          paymentMode: 'Visa',
+          tenderedLkr: 0,
+          tenderedUsd: 0
+        }
+      };
+
+      function isSystemAdmin() {
+        return Boolean(state.currentUser && state.currentUser.role === 'System Administrator');
+      }
+
+      // ------------------------------------------------------------------------
+      // STORAGE & FORMATTING
+      // ------------------------------------------------------------------------
+      function loadState() {
+        try {
+          const cfg = JSON.parse(localStorage.getItem(KEYS.CONFIG));
+          state.config = cfg ? { ...DEFAULT_CONFIG, ...cfg } : { ...DEFAULT_CONFIG };
+          if (!state.config.activeBusinessDate) {
+            state.config.activeBusinessDate = getLocalDateStr();
+          }
+        } catch (e) {
+          state.config = { ...DEFAULT_CONFIG };
+        }
+
+        try {
+          const u = JSON.parse(localStorage.getItem(KEYS.USERS));
+          state.users = Array.isArray(u) && u.length ? u : [...DEFAULT_USERS];
+          // Guarantee primary System Administrator account always exists
+          if (!state.users.some(acc => acc.username === 'Shan')) {
+            state.users.unshift({ ...DEFAULT_USERS[0] });
+          }
+        } catch (e) {
+          state.users = [...DEFAULT_USERS];
+        }
+
+        try {
+          const d = JSON.parse(localStorage.getItem(KEYS.DAY_ENDS));
+          state.dayEnds = Array.isArray(d) ? d : [];
+        } catch (e) {
+          state.dayEnds = [];
+        }
+
+        try {
+          const m = JSON.parse(localStorage.getItem(KEYS.MENU));
+          state.menu = Array.isArray(m) && m.length ? m : [...DEFAULT_MENU];
+        } catch (e) {
+          state.menu = [...DEFAULT_MENU];
+        }
+
+        try {
+          const o = JSON.parse(localStorage.getItem(KEYS.ORDERS));
+          state.orders = Array.isArray(o) ? o.map(ord => ({
+            ...ord,
+            businessDate: ord.businessDate || getLocalDateStr(new Date(ord.timestamp)),
+            eodBatchId: ord.eodBatchId || null
+          })) : createSeedOrders();
+        } catch (e) {
+          state.orders = createSeedOrders();
+        }
+
+        try {
+          state.currentUser = JSON.parse(sessionStorage.getItem(KEYS.AUTH)) || null;
+        } catch (e) {
+          state.currentUser = null;
+        }
+
+        saveState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(KEYS.CONFIG, JSON.stringify(state.config));
+          localStorage.setItem(KEYS.USERS, JSON.stringify(state.users));
+          localStorage.setItem(KEYS.DAY_ENDS, JSON.stringify(state.dayEnds));
+          localStorage.setItem(KEYS.MENU, JSON.stringify(state.menu));
+          localStorage.setItem(KEYS.ORDERS, JSON.stringify(state.orders));
+        } catch (e) {
+          // Safe storage fallback
+        }
+      }
+
+      function fmtMoney(val) {
+        const num = Number(val) || 0;
+        return `${state.config.currency} ${num.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })}`;
+      }
+
+      function fmtPlain(val) {
+        const num = Number(val) || 0;
+        return num.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function fmtDateTime(iso) {
+        return new Date(iso).toLocaleString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => {
+          el.style.display = 'none';
+        }, 3400);
+      }
+
+      window.closeModal = function (id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.remove('open');
+      };
+
+      function generateUniqueInvoiceNumber() {
+        const used = new Set(state.orders.map(o => o.id));
+        let inv = '';
+        do {
+          inv = 'INV-' + Math.floor(1000 + Math.random() * 9000);
+        } while (used.has(inv));
+        return inv;
+      }
+
+      // ------------------------------------------------------------------------
+      // AUTHENTICATION & STRICT ROLE-BASED ACCESS CONTROL (RBAC)
+      // ------------------------------------------------------------------------
+      function applyRolePermissions() {
+        const admin = isSystemAdmin();
+
+        // Admin-only navigation tabs & End-of-Day buttons
+        document.querySelectorAll('.admin-only-tab').forEach(tab => {
+          tab.classList.toggle('hidden', !admin);
+        });
+
+        document.getElementById('headerEodBtn').classList.toggle('hidden', !admin);
+        document.getElementById('dashEodBtn').classList.toggle('hidden', !admin);
+
+        // Update Menu tab label for non-admin staff
+        const menuTab = document.querySelector('.tab[data-view="manageMenuView"]');
+        if (menuTab) {
+          menuTab.innerHTML = admin ? '📋 Menu Admin' : '📋 View Menu';
+        }
+
+        // If a non-admin was somehow on Reports or Settings, return them to Point of Sale
+        if (!admin) {
+          const activeView = document.querySelector('.view.active');
+          if (activeView && (activeView.id === 'reportsView' || activeView.id === 'settingsView')) {
+            switchToView('billingView');
+          }
+        }
+      }
+
+      function switchToView(targetId) {
+        if (!isSystemAdmin() && (targetId === 'reportsView' || targetId === 'settingsView')) {
+          showToast('Access Restricted: System Administrator privileges required.');
+          targetId = 'billingView';
+        }
+
+        document.querySelectorAll('.tab').forEach(t => {
+          t.classList.toggle('active', t.dataset.view === targetId);
+        });
+        document.querySelectorAll('.view').forEach(v => {
+          v.classList.toggle('active', v.id === targetId);
+        });
+
+        if (targetId === 'billingView') {
+          renderCategories();
+          renderMenu();
+          renderCart();
+        } else if (targetId === 'dashboardView') {
+          renderDashboard();
+        } else if (targetId === 'historyView') {
+          renderHistory();
+        } else if (targetId === 'manageMenuView') {
+          renderManageMenu();
+        } else if (targetId === 'reportsView' && isSystemAdmin()) {
+          renderReports();
+        } else if (targetId === 'settingsView' && isSystemAdmin()) {
+          renderStaffUsers();
+          applyConfigUI();
+        }
+      }
+
+      function updateAuthUI() {
+        const screen = document.getElementById('authScreen');
+        if (state.currentUser) {
+          screen.classList.add('hidden');
+          document.getElementById('currentUserBadge').textContent =
+            `${state.currentUser.role}: ${state.currentUser.fullName || state.currentUser.username}`;
+          applyRolePermissions();
+          const currentActive = document.querySelector('.view.active');
+          if (currentActive) {
+            switchToView(currentActive.id);
+          }
+        } else {
+          screen.classList.remove('hidden');
+        }
+      }
+
+      function initAuth() {
+        updateAuthUI();
+
+        document.getElementById('authForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const username = document.getElementById('authUsername').value.trim();
+          const pass = document.getElementById('authPin').value;
+          const errEl = document.getElementById('authError');
+
+          // Reload users from localStorage in case Admin updated staff accounts
+          loadState();
+
+          const matchedUser = state.users.find(
+            u => u.username.toLowerCase() === username.toLowerCase() && u.password === pass
+          );
+
+          if (!matchedUser) {
+            errEl.textContent = 'Invalid username or password. Contact System Administrator.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          if (matchedUser.status !== 'active') {
+            errEl.textContent = 'This staff account is currently disabled. Contact System Administrator.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          errEl.classList.add('hidden');
+          state.currentUser = {
+            id: matchedUser.id,
+            fullName: matchedUser.fullName,
+            username: matchedUser.username,
+            role: matchedUser.role
+          };
+          sessionStorage.setItem(KEYS.AUTH, JSON.stringify(state.currentUser));
+          document.getElementById('authPin').value = '';
+          updateAuthUI();
+          switchToView('billingView');
+          showToast(`Welcome, ${matchedUser.fullName} (${matchedUser.role})`);
+        });
+
+        document.getElementById('lockSessionBtn').addEventListener('click', () => {
+          state.currentUser = null;
+          sessionStorage.removeItem(KEYS.AUTH);
+          document.getElementById('authPin').value = '';
+          document.getElementById('authError').classList.add('hidden');
+          updateAuthUI();
+        });
+      }
+
+      // ------------------------------------------------------------------------
+      // AMBIENT GALLERY TOGGLE & NAVIGATION
+      // ------------------------------------------------------------------------
+      function initGalleryToggle() {
+        const gallery = document.getElementById('ambientGallery');
+        const btn = document.getElementById('toggleGalleryBtn');
+        const hiddenPref = localStorage.getItem(KEYS.GALLERY) === 'hidden';
+
+        if (hiddenPref) {
+          gallery.classList.add('hidden');
+          btn.textContent = 'Show Dining Gallery';
+        }
+
+        btn.addEventListener('click', () => {
+          const isHidden = gallery.classList.toggle('hidden');
+          btn.textContent = isHidden ? 'Show Dining Gallery' : 'Hide Dining Gallery';
+          localStorage.setItem(KEYS.GALLERY, isHidden ? 'hidden' : 'visible');
+        });
+      }
+
+      function setupTabs() {
+        document.querySelectorAll('.tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            switchToView(tab.dataset.view);
+          });
+        });
+      }
+
+      // ------------------------------------------------------------------------
+      // VIEW 1: POINT OF SALE (POS)
+      // ------------------------------------------------------------------------
+      function renderCategories() {
+        const pills = document.getElementById('categoryPills');
+        pills.innerHTML = CATEGORIES.map(cat => `
+          <button type="button" class="pill ${cat === state.activeCategory ? 'active' : ''}" data-cat="${cat}">
+            ${cat}
+          </button>
+        `).join('');
+
+        pills.querySelectorAll('.pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeCategory = btn.dataset.cat;
+            renderCategories();
+            renderMenu();
+          });
+        });
+      }
+
+      function renderMenu() {
+        const query = document.getElementById('menuSearch').value.trim().toLowerCase();
+        const grid = document.getElementById('menuGrid');
+        const items = state.menu.filter(i => {
+          const matchCat = state.activeCategory === 'All' || i.cat === state.activeCategory;
+          const matchSearch = !query || i.name.toLowerCase().includes(query) || i.cat.toLowerCase().includes(query);
+          return matchCat && matchSearch;
+        });
+
+        document.getElementById('menuCountBadge').textContent = `${items.length} Items`;
+
+        if (items.length === 0) {
+          grid.innerHTML = `<div style="color:var(--muted); grid-column:1/-1; padding:26px; text-align:center;">No dishes match your search or category filter.</div>`;
+          return;
+        }
+
+        grid.innerHTML = items.map(item => `
+          <div class="menu-item ${item.available ? '' : 'unavailable'}" onclick="window.addToCart(${item.id})">
+            <div>
+              <div class="menu-item-top">
+                <div class="menu-icon">${item.icon || '🍽️'}</div>
+                <span class="avail-tag ${item.available ? 'in' : 'out'}">
+                  ${item.available ? 'In Stock' : 'Unavailable'}
+                </span>
+              </div>
+              <div class="item-name" style="margin-top:9px;">${escapeHtml(item.name)}</div>
+              <div class="item-cat">${escapeHtml(item.cat)}</div>
+            </div>
+            <div class="menu-item-foot">
+              <span class="item-price">${fmtMoney(item.price)}</span>
+              <span class="quick-add-plus">+</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      window.addToCart = function (id) {
+        const item = state.menu.find(m => m.id === id);
+        if (!item || !item.available) {
+          showToast('Item is currently unavailable.');
+          return;
+        }
+
+        const existing = state.cart.find(c => c.id === id);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          state.cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+        }
+        renderCart();
+      };
+
+      window.updateQty = function (id, delta) {
+        const idx = state.cart.findIndex(c => c.id === id);
+        if (idx === -1) return;
+        state.cart[idx].qty += delta;
+        if (state.cart[idx].qty <= 0) {
+          state.cart.splice(idx, 1);
+        }
+        renderCart();
+      };
+
+      function calculateBill(discountPct = 0) {
+        const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const safeDisc = Math.min(Math.max(Number(discountPct) || 0, 0), 100);
+        const discountAmount = Math.round((subtotal * safeDisc) * 100) / 10000;
+        const afterDisc = Math.max(subtotal - discountAmount, 0);
+        const taxPct = Math.max(Number(state.config.tax) || 0, 0);
+        const taxAmount = Math.round((afterDisc * taxPct) * 100) / 10000;
+        // Strict rule: NO service charge anywhere
+        const grandTotal = Math.round((afterDisc + taxAmount) * 100) / 100;
+
+        return { subtotal, discountPct: safeDisc, discountAmount, taxPct, taxAmount, grandTotal };
+      }
+
+      function renderCart() {
+        const container = document.getElementById('cartContainer');
+        document.getElementById('cartInvoiceBadge').textContent = 'Pending Settlement';
+
+        if (state.cart.length === 0) {
+          container.innerHTML = `
+            <div class="cart-empty">
+              Your order tray is empty.<br />Click any item on the menu to begin.
+            </div>
+          `;
+          return;
+        }
+
+        const bill = calculateBill(0);
+
+        container.innerHTML = `
+          <div class="cart-list">
+            ${state.cart.map(i => `
+              <div class="cart-row">
+                <div>
+                  <strong style="font-size:13.5px; color:var(--espresso);">${escapeHtml(i.name)}</strong>
+                  <small style="display:block; color:var(--muted); margin-top:2px; font-weight:600;">${fmtMoney(i.price)} × ${i.qty}</small>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-weight:700; color:var(--gold-deep); font-size:13.5px;">${fmtMoney(i.price * i.qty)}</div>
+                  <div class="qty">
+                    <button type="button" onclick="window.updateQty(${i.id}, -1)">−</button>
+                    <span style="min-width:18px; text-align:center; font-weight:700; font-size:13px; color:var(--espresso);">${i.qty}</span>
+                    <button type="button" onclick="window.updateQty(${i.id}, 1)">+</button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="totals">
+            <div class="total-line"><span>Subtotal</span><strong>${fmtMoney(bill.subtotal)}</strong></div>
+            ${bill.taxPct > 0 ? `<div class="total-line"><span>Govt Tax / VAT (${bill.taxPct}%)</span><strong>${fmtMoney(bill.taxAmount)}</strong></div>` : ''}
+            <div class="total-line grand"><span>Estimated Total</span><span>${fmtMoney(bill.grandTotal)}</span></div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px; margin-top:16px;">
+            <button type="button" class="btn danger" id="clearCartBtn">Clear</button>
+            <button type="button" class="btn primary" id="openCheckoutBtn">Settle &amp; Bill →</button>
+          </div>
+        `;
+
+        document.getElementById('clearCartBtn').addEventListener('click', () => {
+          state.cart = [];
+          document.getElementById('orderCustomer').value = '';
+          renderCart();
+          showToast('Order cleared.');
+        });
+
+        document.getElementById('openCheckoutBtn').addEventListener('click', openCheckoutModal);
+      }
+
+      // ------------------------------------------------------------------------
+      // CHECKOUT MODAL & MULTI-CURRENCY SETTLEMENT
+      // ------------------------------------------------------------------------
+      function openCheckoutModal() {
+        if (state.cart.length === 0) return;
+
+        state.checkout.discountPct = 0;
+        state.checkout.paymentMode = 'Visa';
+        state.checkout.tenderedLkr = 0;
+        state.checkout.tenderedUsd = 0;
+
+        document.getElementById('checkoutDiscountPct').value = '0';
+        document.getElementById('tenderedLkrInput').value = '';
+        document.getElementById('tenderedUsdInput').value = '';
+
+        document.querySelectorAll('[data-disc]').forEach(b => {
+          b.classList.toggle('active', b.dataset.disc === '0');
+        });
+
+        document.querySelectorAll('#payModesGrid .pay-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.mode === 'Visa');
+        });
+
+        updateCheckoutUI();
+        document.getElementById('checkoutModal').classList.add('open');
+      }
+
+      window.setQuickDiscount = function (pct) {
+        document.getElementById('checkoutDiscountPct').value = pct;
+        document.querySelectorAll('[data-disc]').forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.disc) === pct);
+        });
+        updateCheckoutUI();
+      };
+
+      window.setQuickLkrCash = function (amt) {
+        document.getElementById('tenderedLkrInput').value = amt;
+        updateCheckoutUI();
+      };
+
+      function updateCheckoutUI() {
+        const discVal = parseFloat(document.getElementById('checkoutDiscountPct').value) || 0;
+        state.checkout.discountPct = Math.min(Math.max(discVal, 0), 100);
+
+        const bill = calculateBill(state.checkout.discountPct);
+        document.getElementById('chkSubtotal').textContent = fmtMoney(bill.subtotal);
+
+        const discRow = document.getElementById('chkDiscountRow');
+        if (bill.discountPct > 0 && bill.discountAmount > 0) {
+          discRow.classList.remove('hidden');
+          document.getElementById('chkDiscountLabel').textContent = `Discount (${bill.discountPct}%)`;
+          document.getElementById('chkDiscountAmount').textContent = `- ${fmtMoney(bill.discountAmount)}`;
+        } else {
+          discRow.classList.add('hidden');
+        }
+
+        const vatRow = document.getElementById('chkVatRow');
+        if (bill.taxPct > 0) {
+          vatRow.classList.remove('hidden');
+          document.getElementById('chkVatLabel').textContent = `Govt Tax / VAT (${bill.taxPct}%)`;
+          document.getElementById('chkVatAmount').textContent = fmtMoney(bill.taxAmount);
+        } else {
+          vatRow.classList.add('hidden');
+        }
+
+        document.getElementById('chkGrandTotal').textContent = fmtMoney(bill.grandTotal);
+
+        const mode = state.checkout.paymentMode;
+        const lkrPanel = document.getElementById('cashLkrPanel');
+        const usdPanel = document.getElementById('cashUsdPanel');
+        const confirmBtn = document.getElementById('confirmSettleBtn');
+
+        lkrPanel.classList.add('hidden');
+        usdPanel.classList.add('hidden');
+
+        if (mode === 'Cash (LKR)') {
+          lkrPanel.classList.remove('hidden');
+          const exact = Math.ceil(bill.grandTotal);
+          const candidates = [exact, 1500, 2000, 5000, 10000].filter(v => v >= exact);
+          const chips = Array.from(new Set(candidates)).sort((a, b) => a - b);
+
+          document.getElementById('quickLkrChips').innerHTML = chips.map(val => `
+            <button type="button" class="chip-btn" onclick="window.setQuickLkrCash(${val})">
+              ${val === exact ? `Exact (${fmtMoney(val)})` : fmtMoney(val)}
+            </button>
+          `).join('');
+
+          const tendered = parseFloat(document.getElementById('tenderedLkrInput').value) || 0;
+          state.checkout.tenderedLkr = tendered;
+          const diff = tendered - bill.grandTotal;
+          const banner = document.getElementById('lkrChangeBanner');
+
+          if (tendered >= bill.grandTotal && bill.grandTotal > 0) {
+            banner.className = 'change-banner ok';
+            banner.innerHTML = `<span>Change Given (Settled):</span><span>${fmtMoney(diff)}</span>`;
+            confirmBtn.disabled = false;
+          } else {
+            banner.className = 'change-banner bad';
+            banner.innerHTML = `<span>Insufficient Cash Shortfall:</span><span>${fmtMoney(Math.abs(diff))}</span>`;
+            confirmBtn.disabled = true;
+          }
+        } else if (mode === 'Cash (USD)') {
+          usdPanel.classList.remove('hidden');
+          const rate = Number(state.config.usdRate) || 300;
+          const usdDue = Math.ceil((bill.grandTotal / rate) * 100) / 100;
+
+          document.getElementById('usdRateNote').textContent = `1 USD = ${rate} ${state.config.currency}`;
+          document.getElementById('chkUsdTotal').textContent = `$${usdDue.toFixed(2)} USD`;
+
+          const tenderedUsd = parseFloat(document.getElementById('tenderedUsdInput').value) || 0;
+          state.checkout.tenderedUsd = tenderedUsd;
+          const diffUsd = tenderedUsd - usdDue;
+          const banner = document.getElementById('usdChangeBanner');
+
+          if (tenderedUsd >= usdDue && usdDue > 0) {
+            const changeLkr = diffUsd * rate;
+            banner.className = 'change-banner ok';
+            banner.innerHTML = `<span>Change Given (Settled):</span><span>$${diffUsd.toFixed(2)} USD (${fmtMoney(changeLkr)})</span>`;
+            confirmBtn.disabled = false;
+          } else {
+            banner.className = 'change-banner bad';
+            banner.innerHTML = `<span>Insufficient USD Shortfall:</span><span>$${Math.abs(diffUsd).toFixed(2)} USD</span>`;
+            confirmBtn.disabled = true;
+          }
+        } else {
+          confirmBtn.disabled = false;
+        }
+      }
+
+      function confirmSettlement() {
+        const bill = calculateBill(state.checkout.discountPct);
+        const mode = state.checkout.paymentMode;
+        let tenderedInfo = null;
+        let changeGiven = null;
+
+        if (mode === 'Cash (LKR)') {
+          if (state.checkout.tenderedLkr < bill.grandTotal) return;
+          tenderedInfo = fmtMoney(state.checkout.tenderedLkr);
+          changeGiven = fmtMoney(state.checkout.tenderedLkr - bill.grandTotal);
+        } else if (mode === 'Cash (USD)') {
+          const rate = Number(state.config.usdRate) || 300;
+          const usdDue = Math.ceil((bill.grandTotal / rate) * 100) / 100;
+          if (state.checkout.tenderedUsd < usdDue) return;
+          const diffUsd = state.checkout.tenderedUsd - usdDue;
+          tenderedInfo = `$${state.checkout.tenderedUsd.toFixed(2)} USD (${fmtMoney(state.checkout.tenderedUsd * rate)})`;
+          changeGiven = `$${diffUsd.toFixed(2)} USD (${fmtMoney(diffUsd * rate)})`;
+        }
+
+        const lockedInv = generateUniqueInvoiceNumber();
+        const operatorName = state.currentUser ? (state.currentUser.fullName || state.currentUser.username) : 'Shan Perera';
+
+        const completedOrder = {
+          id: lockedInv,
+          businessDate: state.config.activeBusinessDate,
+          timestamp: new Date().toISOString(),
+          servedBy: operatorName,
+          orderType: state.orderType,
+          customer: document.getElementById('orderCustomer').value.trim(),
+          items: state.cart.map(c => ({ ...c })),
+          subtotal: bill.subtotal,
+          discountPct: bill.discountPct,
+          discountAmount: bill.discountAmount,
+          taxPct: bill.taxPct,
+          taxAmount: bill.taxAmount,
+          total: bill.grandTotal,
+          paymentMode: mode,
+          tenderedInfo,
+          changeGiven,
+          settlementStatus: 'SETTLED',
+          eodBatchId: null
+        };
+
+        state.orders.unshift(completedOrder);
+        saveState();
+
+        state.cart = [];
+        document.getElementById('orderCustomer').value = '';
+        renderCart();
+        closeModal('checkoutModal');
+
+        if (changeGiven) {
+          showToast(`Bill Settled (${lockedInv}) • Change Given to Guest: ${changeGiven}`);
+        } else {
+          showToast(`Bill Settled (${lockedInv}) via ${mode}`);
+        }
+
+        renderReceipt(completedOrder);
+      }
+
+      // ------------------------------------------------------------------------
+      // VIEW 3: ORDER HISTORY (BILLING ACCESS FOR STAFF, REVENUE RESTRICTED TO ADMIN)
+      // ------------------------------------------------------------------------
+      function renderHistory() {
+        const admin = isSystemAdmin();
+        const q = document.getElementById('historySearch').value.trim().toLowerCase();
+        const modeFilterEl = document.getElementById('historyPaymentFilter');
+        modeFilterEl.classList.remove('hidden');
+        const mode = modeFilterEl.value;
+
+        document.getElementById('historySub').textContent = admin
+          ? 'Search settled invoices, verify EOD status, and reprint luxury bills anytime'
+          : 'Search settled guest bills and reprint customer receipts anytime';
+
+        const filtered = state.orders.filter(o => {
+          const matchMode = mode === 'ALL' || o.paymentMode === mode;
+          const matchQ = !q ||
+            o.id.toLowerCase().includes(q) ||
+            (o.customer && o.customer.toLowerCase().includes(q)) ||
+            o.orderType.toLowerCase().includes(q) ||
+            o.businessDate.includes(q);
+          return matchMode && matchQ;
+        });
+
+        const thead = document.getElementById('historyTableHead');
+        const tbody = document.getElementById('historyTable');
+
+        if (admin) {
+          thead.innerHTML = `
+            <th>Invoice Number</th>
+            <th>Business Date</th>
+            <th>Order Type</th>
+            <th>Guest Name</th>
+            <th>Payment Mode</th>
+            <th>EOD Status</th>
+            <th>Grand Total</th>
+            <th>Action</th>
+          `;
+
+          tbody.innerHTML = filtered.length === 0
+            ? `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:26px;">No matching invoices found.</td></tr>`
+            : filtered.map(o => `
+              <tr>
+                <td><strong>${escapeHtml(o.id)}</strong></td>
+                <td>${escapeHtml(o.businessDate)}</td>
+                <td><span class="badge gold">${escapeHtml(o.orderType)}</span></td>
+                <td>${o.customer ? escapeHtml(o.customer) : '<span style="color:var(--muted);">—</span>'}</td>
+                <td>${escapeHtml(o.paymentMode)}</td>
+                <td>${o.eodBatchId ? `<span class="badge">${escapeHtml(o.eodBatchId)}</span>` : '<span class="badge gold">Open Shift</span>'}</td>
+                <td><strong>${fmtMoney(o.total)}</strong></td>
+                <td>
+                  <button type="button" class="btn outline small" onclick="window.viewOrderReceipt('${o.id}')">
+                    🖨️ Reprint Receipt
+                  </button>
+                </td>
+              </tr>
+            `).join('');
+        } else {
+          thead.innerHTML = `
+            <th>Invoice Number</th>
+            <th>Business Date</th>
+            <th>Order Type</th>
+            <th>Guest Name</th>
+            <th>Payment Mode</th>
+            <th>Bill Total</th>
+            <th>Action</th>
+          `;
+
+          tbody.innerHTML = filtered.length === 0
+            ? `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:26px;">No matching invoices found.</td></tr>`
+            : filtered.map(o => `
+              <tr>
+                <td><strong>${escapeHtml(o.id)}</strong></td>
+                <td>${escapeHtml(o.businessDate)}</td>
+                <td><span class="badge gold">${escapeHtml(o.orderType)}</span></td>
+                <td>${o.customer ? escapeHtml(o.customer) : '<span style="color:var(--muted);">—</span>'}</td>
+                <td>${escapeHtml(o.paymentMode)}</td>
+                <td><strong>${fmtMoney(o.total)}</strong></td>
+                <td>
+                  <button type="button" class="btn outline small" onclick="window.viewOrderReceipt('${o.id}')">
+                    🖨️ Reprint Receipt
+                  </button>
+                </td>
+              </tr>
+            `).join('');
+        }
+      }
+
+      // ------------------------------------------------------------------------
+      // VIEW 5: DEDICATED REPORTS SECTION & END-OF-DAY (EOD) CLOSING (ADMIN ONLY)
+      // ------------------------------------------------------------------------
+      function getUnclosedDates() {
+        const set = new Set([state.config.activeBusinessDate]);
+        state.orders.forEach(o => {
+          if (!o.eodBatchId && o.businessDate) {
+            set.add(o.businessDate);
+          }
+        });
+        return Array.from(set).sort();
+      }
+
+      function computeDaySummary(targetDate) {
+        const dayOrders = state.orders.filter(o => o.businessDate === targetDate && !o.eodBatchId);
+        const orderCount = dayOrders.length;
+        const grossSales = dayOrders.reduce((s, o) => s + o.subtotal, 0);
+        const discountsGiven = dayOrders.reduce((s, o) => s + (o.discountAmount || 0), 0);
+        const vatCollected = dayOrders.reduce((s, o) => s + (o.taxAmount || 0), 0);
+        const netRevenue = dayOrders.reduce((s, o) => s + o.total, 0);
+        const cashCollections = dayOrders
+          .filter(o => o.paymentMode.startsWith('Cash'))
+          .reduce((s, o) => s + o.total, 0);
+        const cardCollections = dayOrders
+          .filter(o => !o.paymentMode.startsWith('Cash'))
+          .reduce((s, o) => s + o.total, 0);
+
+        return {
+          targetDate,
+          dayOrders,
+          orderCount,
+          grossSales,
+          discountsGiven,
+          vatCollected,
+          netRevenue,
+          cashCollections,
+          cardCollections
+        };
+      }
+
+      function openEodModal() {
+        if (!isSystemAdmin()) {
+          showToast('Access Restricted: Only System Administrator can close working days.');
+          return;
+        }
+
+        const dates = getUnclosedDates();
+        const sel = document.getElementById('eodTargetDateSelect');
+        sel.innerHTML = dates.map(d => {
+          const count = state.orders.filter(o => o.businessDate === d && !o.eodBatchId).length;
+          return `<option value="${d}" ${d === state.config.activeBusinessDate ? 'selected' : ''}>${d} (${count} unclosed bill${count === 1 ? '' : 's'})</option>`;
+        }).join('');
+
+        document.getElementById('eodNotesInput').value = '';
+        updateEodSummaryPreview();
+        document.getElementById('eodModal').classList.add('open');
+      }
+
+      function updateEodSummaryPreview() {
+        const targetDate = document.getElementById('eodTargetDateSelect').value;
+        const s = computeDaySummary(targetDate);
+        const box = document.getElementById('eodSummaryBox');
+
+        box.innerHTML = `
+          <div class="total-line"><span>Working Business Date</span><strong>${escapeHtml(s.targetDate)}</strong></div>
+          <div class="total-line"><span>Unclosed Settled Orders</span><strong>${s.orderCount}</strong></div>
+          <div class="total-line"><span>Gross Sales (Pre-Discount)</span><strong>${fmtMoney(s.grossSales)}</strong></div>
+          <div class="total-line"><span>Discounts Granted</span><strong>- ${fmtMoney(s.discountsGiven)}</strong></div>
+          <div class="total-line"><span>Govt Tax / VAT Collected</span><strong>${fmtMoney(s.vatCollected)}</strong></div>
+          <div class="total-line"><span>Cash Drawer (LKR &amp; USD)</span><strong>${fmtMoney(s.cashCollections)}</strong></div>
+          <div class="total-line"><span>Card &amp; Digital Transfers</span><strong>${fmtMoney(s.cardCollections)}</strong></div>
+          <div class="total-line grand" style="margin-bottom:0;"><span>Net Day Revenue</span><span>${fmtMoney(s.netRevenue)}</span></div>
+        `;
+      }
+
+      function executeDayEndClosing() {
+        if (!isSystemAdmin()) return;
+        const targetDate = document.getElementById('eodTargetDateSelect').value;
+        const notes = document.getElementById('eodNotesInput').value.trim();
+        const s = computeDaySummary(targetDate);
+
+        const compactDate = targetDate.replace(/-/g, '');
+        const sameDayCount = state.dayEnds.filter(e => e.businessDate === targetDate).length;
+        const batchId = sameDayCount === 0
+          ? `EOD-${compactDate}`
+          : `EOD-${compactDate}-${sameDayCount + 1}`;
+
+        const closedBy = state.currentUser ? (state.currentUser.fullName || state.currentUser.username) : 'Shan Perera';
+
+        const eodRecord = {
+          batchId,
+          businessDate: targetDate,
+          closedAt: new Date().toISOString(),
+          closedBy,
+          orderCount: s.orderCount,
+          grossSales: s.grossSales,
+          discountsGiven: s.discountsGiven,
+          vatCollected: s.vatCollected,
+          netRevenue: s.netRevenue,
+          cashCollections: s.cashCollections,
+          cardCollections: s.cardCollections,
+          notes
+        };
+
+        // Mark all unclosed orders for that businessDate as reconciled
+        state.orders.forEach(o => {
+          if (o.businessDate === targetDate && !o.eodBatchId) {
+            o.eodBatchId = batchId;
+          }
+        });
+
+        state.dayEnds.unshift(eodRecord);
+
+        // Advance active working business date to the next calendar day if closing the current active day
+        if (targetDate === state.config.activeBusinessDate) {
+          state.config.activeBusinessDate = addDaysToDateStr(targetDate, 1);
+        }
+
+        saveState();
+        applyConfigUI();
+        closeModal('eodModal');
+        showToast(`Day-End Closed (${batchId}) • Revenue Recorded: ${fmtMoney(s.netRevenue)}`);
+
+        if (document.getElementById('reportsView').classList.contains('active')) {
+          renderReports();
+        } else if (document.getElementById('dashboardView').classList.contains('active')) {
+          renderDashboard();
+        }
+
+        renderZReport(eodRecord);
+      }
+
+      window.viewZReport = function (batchId) {
+        if (!isSystemAdmin()) return;
+        const rec = state.dayEnds.find(r => r.batchId === batchId);
+        if (rec) renderZReport(rec);
+      };
+
+      function renderZReport(rec) {
+        document.getElementById('invoiceModalTitle').textContent = `Day-End Z-Report Statement (${rec.batchId})`;
+        const paper = document.getElementById('printArea');
+
+        paper.innerHTML = `
+          <div class="inv-head">
+            <img src="IMG_3964_beb93e.jpeg" alt="The Rustique Logo" onerror="this.style.display='none';" />
+            <h2>${escapeHtml(state.config.name)}</h2>
+            <div class="inv-tagline">${escapeHtml(state.config.sub)} • END-OF-DAY Z-REPORT</div>
+            <p class="inv-contact">${escapeHtml(state.config.address)}</p>
+          </div>
+
+          <div class="inv-meta-box">
+            <div class="inv-meta-col">
+              <div class="inv-meta-item"><span>EOD Batch ID:</span><strong>${escapeHtml(rec.batchId)}</strong></div>
+              <div class="inv-meta-item"><span>Working Date:</span><strong>${escapeHtml(rec.businessDate)}</strong></div>
+              <div class="inv-meta-item"><span>Closed Timestamp:</span><strong>${fmtDateTime(rec.closedAt)}</strong></div>
+            </div>
+            <div class="inv-meta-col">
+              <div class="inv-meta-item"><span>Authorized By:</span><strong>${escapeHtml(rec.closedBy)}</strong></div>
+              <div class="inv-meta-item"><span>Total Bills Closed:</span><strong>${rec.orderCount} Orders</strong></div>
+              <div class="inv-meta-item"><span>Ledger Status:</span><span class="inv-settled-pill">RECONCILED</span></div>
+            </div>
+          </div>
+
+          <div class="inv-table">
+            <div class="inv-row-head" style="grid-template-columns: 1fr 180px;">
+              <div>DAILY REVENUE &amp; COLLECTION SUMMARY</div>
+              <div style="text-align:right;">AMOUNT (${escapeHtml(state.config.currency)})</div>
+            </div>
+            <div>
+              <div class="inv-row" style="grid-template-columns: 1fr 180px;">
+                <div>Gross Food &amp; Beverage Sales</div>
+                <div style="text-align:right; font-weight:700;">${fmtPlain(rec.grossSales)}</div>
+              </div>
+              <div class="inv-row" style="grid-template-columns: 1fr 180px;">
+                <div>Less: Discounts Granted</div>
+                <div style="text-align:right; font-weight:700;">-${fmtPlain(rec.discountsGiven)}</div>
+              </div>
+              <div class="inv-row" style="grid-template-columns: 1fr 180px;">
+                <div>Govt Tax / VAT Collected</div>
+                <div style="text-align:right; font-weight:700;">${fmtPlain(rec.vatCollected)}</div>
+              </div>
+              <div class="inv-row" style="grid-template-columns: 1fr 180px;">
+                <div>Cash Drawer Collections (LKR &amp; USD)</div>
+                <div style="text-align:right; font-weight:700;">${fmtPlain(rec.cashCollections)}</div>
+              </div>
+              <div class="inv-row" style="grid-template-columns: 1fr 180px;">
+                <div>Card &amp; Digital Bank Transfers</div>
+                <div style="text-align:right; font-weight:700;">${fmtPlain(rec.cardCollections)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inv-summary-wrap">
+            <div class="inv-total">
+              <div class="inv-grand-bar"><span>NET CAPTURED REVENUE:</span><span>${fmtMoney(rec.netRevenue)}</span></div>
+            </div>
+          </div>
+
+          ${rec.notes ? `<div class="inv-settled-banner">Shift Closing Notes: ${escapeHtml(rec.notes)}</div>` : ''}
+
+          <div class="footer-note">
+            Official End-of-Day Revenue Statement • System Administrator Copy
+            <span class="tagline-italic">The Rustique Restaurant — Exodus Dining</span>
+          </div>
+        `;
+
+        document.getElementById('invoiceModal').classList.add('open');
+      }
+
+      function renderReports() {
+        if (!isSystemAdmin()) return;
+
+        const capturedTotal = state.dayEnds.reduce((s, e) => s + e.netRevenue, 0);
+        const openOrders = state.orders.filter(o => !o.eodBatchId);
+        const openRevenue = openOrders.reduce((s, o) => s + o.total, 0);
+        const allTimeGross = state.orders.reduce((s, o) => s + o.subtotal, 0);
+        const allTimeDiscounts = state.orders.reduce((s, o) => s + (o.discountAmount || 0), 0);
+
+        document.getElementById('reportsStats').innerHTML = `
+          <div class="stat"><span>Captured Day-End Revenue</span><strong>${fmtMoney(capturedTotal)}</strong><small>Across ${state.dayEnds.length} closed working day(s)</small></div>
+          <div class="stat"><span>Unclosed Shift Revenue</span><strong>${fmtMoney(openRevenue)}</strong><small>${openOrders.length} bill(s) awaiting Day-End</small></div>
+          <div class="stat"><span>Cumulative Gross Sales</span><strong>${fmtMoney(allTimeGross)}</strong><small>All recorded orders</small></div>
+          <div class="stat"><span>Total Discounts Given</span><strong>${fmtMoney(allTimeDiscounts)}</strong><small>Promotional &amp; guest discounts</small></div>
+        `;
+
+        // Sub-report A: Day-by-Day Revenue Ledger
+        document.getElementById('eodRecordCountBadge').textContent = `${state.dayEnds.length} Closed Day${state.dayEnds.length === 1 ? '' : 's'}`;
+        const eodBody = document.getElementById('eodLedgerTable');
+        eodBody.innerHTML = state.dayEnds.length === 0
+          ? `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:26px;">No working days closed yet. Click <strong>"Close Working Day"</strong> to capture today's revenue into the day-by-day ledger.</td></tr>`
+          : state.dayEnds.map(r => `
+            <tr>
+              <td><strong>${escapeHtml(r.businessDate)}</strong></td>
+              <td><span class="badge">${escapeHtml(r.batchId)}</span></td>
+              <td>${escapeHtml(r.closedBy)}</td>
+              <td>${r.orderCount}</td>
+              <td>${fmtMoney(r.grossSales)}</td>
+              <td>${fmtMoney(r.discountsGiven)}</td>
+              <td><strong>${fmtMoney(r.netRevenue)}</strong></td>
+              <td><small>Cash: ${fmtMoney(r.cashCollections)}<br>Card: ${fmtMoney(r.cardCollections)}</small></td>
+              <td><button type="button" class="btn outline small" onclick="window.viewZReport('${r.batchId}')">🖨️ Z-Report</button></td>
+            </tr>
+          `).join('');
+
+        // Sub-report B: Live / Unclosed Shift & Top Items
+        document.getElementById('repOpenDateLbl').textContent = state.config.activeBusinessDate;
+        const modes = ['Visa', 'Mastercard', 'American Express (Amex)', 'Bank Transfer', 'Cash (LKR)', 'Cash (USD)'];
+        document.getElementById('reportsPaymentTable').innerHTML = modes.map(mode => {
+          const list = openOrders.filter(o => o.paymentMode === mode);
+          const total = list.reduce((s, o) => s + o.total, 0);
+          return `
+            <tr>
+              <td><strong>${mode}</strong></td>
+              <td>${list.length}</td>
+              <td><strong>${fmtMoney(total)}</strong></td>
+            </tr>
+          `;
+        }).join('');
+
+        const itemMap = new Map();
+        state.orders.forEach(o => {
+          o.items.forEach(it => {
+            const cur = itemMap.get(it.name) || { name: it.name, qty: 0, rev: 0 };
+            cur.qty += it.qty;
+            cur.rev += it.price * it.qty;
+            itemMap.set(it.name, cur);
+          });
+        });
+        const topItems = Array.from(itemMap.values()).sort((a, b) => b.qty - a.qty).slice(0, 8);
+        document.getElementById('topItemsTable').innerHTML = topItems.length === 0
+          ? `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No items sold yet.</td></tr>`
+          : topItems.map(it => `
+            <tr>
+              <td><strong>${escapeHtml(it.name)}</strong></td>
+              <td>${it.qty}</td>
+              <td><strong>${fmtMoney(it.rev)}</strong></td>
+            </tr>
+          `).join('');
+
+        // Sub-report C: Full Transaction Audit
+        renderAuditLedger();
+      }
+
+      function renderAuditLedger() {
+        const filterDate = document.getElementById('auditDateFilter').value;
+        const list = filterDate
+          ? state.orders.filter(o => o.businessDate === filterDate)
+          : state.orders;
+
+        document.getElementById('auditLedgerTable').innerHTML = list.length === 0
+          ? `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">No transactions match the selected date.</td></tr>`
+          : list.map(o => `
+            <tr>
+              <td><strong>${escapeHtml(o.id)}</strong></td>
+              <td>${escapeHtml(o.businessDate)}</td>
+              <td>${fmtDateTime(o.timestamp)}</td>
+              <td>${escapeHtml(o.orderType)}</td>
+              <td>${o.customer ? escapeHtml(o.customer) : 'Walk-in Guest'}</td>
+              <td>${escapeHtml(o.paymentMode)}</td>
+              <td><strong>${fmtMoney(o.total)}</strong></td>
+              <td>${o.eodBatchId ? `<span class="badge">${escapeHtml(o.eodBatchId)}</span>` : '<span class="badge gold">Open</span>'}</td>
+            </tr>
+          `).join('');
+      }
+
+      function exportDayByDayCsv() {
+        if (!isSystemAdmin()) return;
+        const headers = [
+          'Working Business Date',
+          'EOD Batch ID',
+          'Closed At',
+          'Closed By',
+          'Orders Count',
+          'Gross Sales',
+          'Discounts Given',
+          'VAT Collected',
+          'Net Revenue',
+          'Cash Collections',
+          'Card Digital Collections',
+          'Notes'
+        ];
+
+        const rows = state.dayEnds.map(r => [
+          r.businessDate,
+          r.batchId,
+          `"${fmtDateTime(r.closedAt)}"`,
+          `"${r.closedBy}"`,
+          r.orderCount,
+          r.grossSales.toFixed(2),
+          r.discountsGiven.toFixed(2),
+          r.vatCollected.toFixed(2),
+          r.netRevenue.toFixed(2),
+          r.cashCollections.toFixed(2),
+          r.cardCollections.toFixed(2),
+          `"${(r.notes || '').replace(/"/g, '""')}"`
+        ]);
+
+        downloadCsvFile(headers, rows, `rustique_day_by_day_revenue_${getLocalDateStr()}.csv`);
+        showToast('Day-by-Day Revenue CSV exported.');
+      }
+
+      function exportAuditCsv() {
+        if (!isSystemAdmin()) return;
+        const filterDate = document.getElementById('auditDateFilter').value;
+        const list = filterDate
+          ? state.orders.filter(o => o.businessDate === filterDate)
+          : state.orders;
+
+        const headers = [
+          'Invoice Number',
+          'Business Date',
+          'Date Time',
+          'Order Type',
+          'Guest Name',
+          'Payment Mode',
+          'Subtotal',
+          'Discount',
+          'VAT',
+          'Grand Total',
+          'Change Given',
+          'EOD Batch ID'
+        ];
+
+        const rows = list.map(o => [
+          o.id,
+          o.businessDate,
+          `"${fmtDateTime(o.timestamp)}"`,
+          o.orderType,
+          `"${(o.customer || 'Walk-in Guest').replace(/"/g, '""')}"`,
+          `"${o.paymentMode}"`,
+          o.subtotal.toFixed(2),
+          (o.discountAmount || 0).toFixed(2),
+          (o.taxAmount || 0).toFixed(2),
+          o.total.toFixed(2),
+          `"${o.changeGiven || 'N/A'}"`,
+          o.eodBatchId || 'OPEN'
+        ]);
+
+        downloadCsvFile(headers, rows, `rustique_transaction_audit_${filterDate || 'all'}.csv`);
+        showToast('Transaction audit CSV exported.');
+      }
+
+      function downloadCsvFile(headers, rows, filename) {
+        const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // ------------------------------------------------------------------------
+      // VIEW 6: SETTINGS & SYSTEM ADMIN-ONLY USER MANAGEMENT
+      // ------------------------------------------------------------------------
+      function renderStaffUsers() {
+        if (!isSystemAdmin()) return;
+        const tbody = document.getElementById('staffUsersTable');
+
+        tbody.innerHTML = state.users.map(u => {
+          const isPrimary = Boolean(u.isPrimaryAdmin || u.username === 'Shan');
+          return `
+            <tr>
+              <td><strong>${escapeHtml(u.fullName)}</strong></td>
+              <td><code>${escapeHtml(u.username)}</code></td>
+              <td><span class="badge gold">${escapeHtml(u.role)}</span></td>
+              <td>
+                <span class="avail-tag ${u.status === 'active' ? 'in' : 'out'}">
+                  ${u.status === 'active' ? 'Active' : 'Disabled'}
+                </span>
+              </td>
+              <td>
+                ${isPrimary
+                  ? '<span style="font-size:11.5px; color:var(--muted); font-weight:700;">Primary System Admin (Protected)</span>'
+                  : `
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <button type="button" class="btn outline small" onclick="window.toggleUserStatus('${u.id}')">
+                        ${u.status === 'active' ? 'Disable' : 'Activate'}
+                      </button>
+                      <button type="button" class="btn outline small" onclick="window.openResetUserModal('${u.id}')">
+                        Reset PIN
+                      </button>
+                      <button type="button" class="btn danger small" onclick="window.deleteStaffUser('${u.id}')">
+                        Remove
+                      </button>
+                    </div>
+                  `}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      window.toggleUserStatus = function (userId) {
+        if (!isSystemAdmin()) return;
+        const usr = state.users.find(u => u.id === userId);
+        if (!usr || usr.isPrimaryAdmin || usr.username === 'Shan') return;
+        usr.status = usr.status === 'active' ? 'disabled' : 'active';
+        saveState();
+        renderStaffUsers();
+        showToast(`Account "${usr.username}" is now ${usr.status}.`);
+      };
+
+      window.openResetUserModal = function (userId) {
+        if (!isSystemAdmin()) return;
+        const usr = state.users.find(u => u.id === userId);
+        if (!usr || usr.isPrimaryAdmin || usr.username === 'Shan') return;
+        document.getElementById('resetUserIdInput').value = usr.id;
+        document.getElementById('resetUserTargetLabel').textContent = `Staff: ${usr.fullName} (${usr.username})`;
+        document.getElementById('resetNewPassInput').value = '';
+        document.getElementById('userResetModal').classList.add('open');
+      };
+
+      window.deleteStaffUser = function (userId) {
+        if (!isSystemAdmin()) return;
+        const usr = state.users.find(u => u.id === userId);
+        if (!usr || usr.isPrimaryAdmin || usr.username === 'Shan') return;
+        state.users = state.users.filter(u => u.id !== userId);
+        saveState();
+        renderStaffUsers();
+        showToast(`Removed staff user "${usr.username}".`);
+      };
+
+      function applyConfigUI() {
+        document.getElementById('topbarTitle').textContent = state.config.name;
+        document.getElementById('topbarSubtitle').textContent = state.config.sub;
+        document.getElementById('businessDateChip').textContent = `Business Date: ${state.config.activeBusinessDate}`;
+
+        document.getElementById('cfgName').value = state.config.name;
+        document.getElementById('cfgSub').value = state.config.sub;
+        document.getElementById('cfgAddress').value = state.config.address;
+        document.getElementById('cfgCurrency').value = state.config.currency;
+        document.getElementById('cfgTax').value = state.config.tax;
+        document.getElementById('cfgUsdRate').value = state.config.usdRate;
+        document.getElementById('cfgActiveDate').value = state.config.activeBusinessDate;
+      }
+
+      // ------------------------------------------------------------------------
+      // VIEW 4: MENU MANAGEMENT & EXECUTIVE RECEIPT RENDERER
+      // ------------------------------------------------------------------------
+      function renderManageMenu() {
+        const admin = isSystemAdmin();
+        const grid = document.getElementById('manageMenuGrid');
+        const addPanel = document.getElementById('addMenuPanel');
+        const heading = document.getElementById('menuAdminHeading');
+        const sub = document.getElementById('menuAdminSub');
+        const thead = document.getElementById('manageMenuHead');
+        const tbody = document.getElementById('manageMenuTable');
+        if (!tbody) return;
+
+        if (admin) {
+          grid.style.gridTemplateColumns = '';
+          addPanel.classList.remove('hidden');
+          heading.textContent = 'Live Menu & Stock Availability';
+          sub.textContent = 'Toggle In Stock / Unavailable status, adjust prices inline, or remove items';
+          thead.innerHTML = `
+            <th>Dish / Beverage</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Availability</th>
+            <th>Actions</th>
+          `;
+          tbody.innerHTML = state.menu.map(i => `
+            <tr>
+              <td>
+                <div style="display:flex; align-items:center; gap:9px;">
+                  <span style="font-size:18px;">${i.icon || '🍽️'}</span>
+                  <strong style="color:var(--espresso);">${escapeHtml(i.name)}</strong>
+                </div>
+              </td>
+              <td>${escapeHtml(i.cat)}</td>
+              <td>
+                <input type="number" value="${i.price}" min="10" step="10"
+                  style="width:105px; padding:6px 10px; border:1.5px solid #cbb89d; border-radius:8px; background:#ffffff; color:#1e1410; font-weight:700;"
+                  onchange="window.updateMenuPrice(${i.id}, this.value)" />
+              </td>
+              <td>
+                <span class="avail-tag ${i.available ? 'in' : 'out'}">
+                  ${i.available ? 'In Stock' : 'Unavailable'}
+                </span>
+              </td>
+              <td>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn outline small" onclick="window.toggleMenuStock(${i.id})">
+                    ${i.available ? 'Mark Out' : 'Mark In Stock'}
+                  </button>
+                  <button type="button" class="btn danger small" onclick="window.deleteMenuItem(${i.id})">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          grid.style.gridTemplateColumns = '1fr';
+          addPanel.classList.add('hidden');
+          heading.textContent = 'Restaurant Menu Directory (View Only)';
+          sub.textContent = 'Browse all dishes, categories, prices, and current kitchen availability';
+          thead.innerHTML = `
+            <th>Dish / Beverage</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Availability</th>
+          `;
+          tbody.innerHTML = state.menu.map(i => `
+            <tr>
+              <td>
+                <div style="display:flex; align-items:center; gap:9px;">
+                  <span style="font-size:18px;">${i.icon || '🍽️'}</span>
+                  <strong style="color:var(--espresso);">${escapeHtml(i.name)}</strong>
+                </div>
+              </td>
+              <td>${escapeHtml(i.cat)}</td>
+              <td><strong>${fmtMoney(i.price)}</strong></td>
+              <td>
+                <span class="avail-tag ${i.available ? 'in' : 'out'}">
+                  ${i.available ? 'In Stock' : 'Unavailable'}
+                </span>
+              </td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      window.updateMenuPrice = function (id, newVal) {
+        if (!isSystemAdmin()) return;
+        const price = parseFloat(newVal);
+        if (isNaN(price) || price <= 0) return;
+        const item = state.menu.find(m => m.id === id);
+        if (!item) return;
+        item.price = price;
+        saveState();
+        showToast(`Updated price for "${item.name}" to ${fmtMoney(price)}.`);
+      };
+
+      window.toggleMenuStock = function (id) {
+        if (!isSystemAdmin()) return;
+        const item = state.menu.find(m => m.id === id);
+        if (!item) return;
+        item.available = !item.available;
+        saveState();
+        renderManageMenu();
+        showToast(`${item.name} is now ${item.available ? 'In Stock' : 'Unavailable'}.`);
+      };
+
+      window.deleteMenuItem = function (id) {
+        if (!isSystemAdmin()) return;
+        state.menu = state.menu.filter(m => m.id !== id);
+        saveState();
+        renderManageMenu();
+        showToast('Item deleted from menu.');
+      };
+
+      window.viewOrderReceipt = function (orderId) {
+        const ord = state.orders.find(o => o.id === orderId);
+        if (ord) renderReceipt(ord);
+      };
+
+      // ------------------------------------------------------------------------
+      // VIEW 2: DASHBOARD, 7-DAY SALES CHART & LIVE NUWARA ELIYA WEATHER
+      // ------------------------------------------------------------------------
+      function renderDashboard() {
+        const admin = isSystemAdmin();
+        const statsEl = document.getElementById('dashboardStats');
+        const chartPanel = document.getElementById('dashChartPanel');
+        const tableHead = document.getElementById('dashboardTableHead');
+        const tableBody = document.getElementById('dashboardTable');
+        const dashHeading = document.getElementById('dashHeading');
+        const dashSub = document.getElementById('dashSubheading');
+        const tableSub = document.getElementById('dashTableSub');
+
+        if (admin) {
+          dashHeading.textContent = 'Operations & Revenue Overview';
+          dashSub.textContent = 'Live shift performance and Nuwara Eliya highland conditions';
+          chartPanel.classList.remove('hidden');
+          tableSub.textContent = 'Overview of the latest completed bills';
+
+          const todayStr = state.config.activeBusinessDate;
+          const todayOrders = state.orders.filter(o => o.businessDate === todayStr);
+          const todayGross = todayOrders.reduce((s, o) => s + o.total, 0);
+          const avgBill = todayOrders.length ? todayGross / todayOrders.length : 0;
+          const cashTotal = todayOrders
+            .filter(o => o.paymentMode.startsWith('Cash'))
+            .reduce((s, o) => s + o.total, 0);
+          const cardTotal = todayOrders
+            .filter(o => !o.paymentMode.startsWith('Cash'))
+            .reduce((s, o) => s + o.total, 0);
+
+          statsEl.innerHTML = `
+            <div class="stat"><span>Today's Gross Sales</span><strong>${fmtMoney(todayGross)}</strong><small>Working Date: ${escapeHtml(todayStr)}</small></div>
+            <div class="stat"><span>Total Orders</span><strong>${todayOrders.length}</strong><small>${state.orders.length} cumulative bills</small></div>
+            <div class="stat"><span>Average Bill Value</span><strong>${fmtMoney(avgBill)}</strong><small>Per settled table/order</small></div>
+            <div class="stat"><span>Cash Collections</span><strong>${fmtMoney(cashTotal)}</strong><small>LKR &amp; USD cash drawer</small></div>
+            <div class="stat"><span>Card &amp; Digital</span><strong>${fmtMoney(cardTotal)}</strong><small>Visa, Mastercard, Amex, Transfer</small></div>
+          `;
+
+          document.getElementById('chartCurrencyTag').textContent = state.config.currency;
+          renderSalesChart();
+
+          tableHead.innerHTML = `
+            <th>Invoice #</th>
+            <th>Date &amp; Time</th>
+            <th>Order Type</th>
+            <th>Guest Name</th>
+            <th>Payment</th>
+            <th>Grand Total</th>
+          `;
+
+          tableBody.innerHTML = state.orders.length === 0
+            ? `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">No settled transactions recorded yet.</td></tr>`
+            : state.orders.slice(0, 7).map(o => `
+              <tr>
+                <td><strong>${escapeHtml(o.id)}</strong></td>
+                <td>${fmtDateTime(o.timestamp)}</td>
+                <td><span class="badge gold">${escapeHtml(o.orderType)}</span></td>
+                <td>${o.customer ? escapeHtml(o.customer) : '<span style="color:var(--muted);">Walk-in Guest</span>'}</td>
+                <td>${escapeHtml(o.paymentMode)}</td>
+                <td><strong>${fmtMoney(o.total)}</strong></td>
+              </tr>
+            `).join('');
+        } else {
+          dashHeading.textContent = 'Front-of-House Shift Overview';
+          dashSub.textContent = 'Active dining service queue and Nuwara Eliya highland weather';
+          chartPanel.classList.add('hidden');
+          tableSub.textContent = 'Recent settled guest orders on this terminal';
+
+          const todayStr = state.config.activeBusinessDate;
+          const todayOrders = state.orders.filter(o => o.businessDate === todayStr);
+          const inStockCount = state.menu.filter(m => m.available).length;
+
+          statsEl.innerHTML = `
+            <div class="stat"><span>Active Working Date</span><strong>${escapeHtml(todayStr)}</strong><small>Terminal #01 Online</small></div>
+            <div class="stat"><span>Today's Bills Settled</span><strong>${todayOrders.length}</strong><small>Guest receipts issued</small></div>
+            <div class="stat"><span>Available Menu Items</span><strong>${inStockCount} / ${state.menu.length}</strong><small>Ready for kitchen prep</small></div>
+          `;
+
+          tableHead.innerHTML = `
+            <th>Invoice #</th>
+            <th>Date &amp; Time</th>
+            <th>Order Type</th>
+            <th>Guest Name</th>
+            <th>Payment</th>
+            <th>Bill Total</th>
+          `;
+
+          tableBody.innerHTML = state.orders.length === 0
+            ? `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">No settled transactions recorded yet.</td></tr>`
+            : state.orders.slice(0, 7).map(o => `
+              <tr>
+                <td><strong>${escapeHtml(o.id)}</strong></td>
+                <td>${fmtDateTime(o.timestamp)}</td>
+                <td><span class="badge gold">${escapeHtml(o.orderType)}</span></td>
+                <td>${o.customer ? escapeHtml(o.customer) : '<span style="color:var(--muted);">Walk-in Guest</span>'}</td>
+                <td>${escapeHtml(o.paymentMode)}</td>
+                <td><strong>${fmtMoney(o.total)}</strong></td>
+              </tr>
+            `).join('');
+        }
+      }
+
+      function renderSalesChart() {
+        const wrap = document.getElementById('salesChartWrap');
+        if (!wrap) return;
+
+        const baseDate = state.config.activeBusinessDate || getLocalDateStr();
+        const days = [];
+        for (let offset = -6; offset <= 0; offset++) {
+          const dStr = addDaysToDateStr(baseDate, offset);
+          const parts = dStr.split('-').map(Number);
+          const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+          const label = dt.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' });
+          const sum = state.orders
+            .filter(o => o.businessDate === dStr)
+            .reduce((acc, o) => acc + o.total, 0);
+          days.push({ dStr, label, sum });
+        }
+
+        const maxVal = Math.max(...days.map(d => d.sum), 1000);
+
+        wrap.innerHTML = `
+          <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:10px; align-items:end; height:100%; padding-top:18px;">
+            ${days.map(d => {
+              const pct = Math.max(8, Math.round((d.sum / maxVal) * 145));
+              return `
+                <div style="display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:6px;">
+                  <span style="font-size:10px; font-weight:700; color:var(--gold-deep); white-space:nowrap;">
+                    ${d.sum > 0 ? Math.round(d.sum).toLocaleString() : '0'}
+                  </span>
+                  <div title="${d.dStr}: ${fmtMoney(d.sum)}"
+                    style="width:100%; max-width:44px; height:${pct}px; border-radius:10px 10px 4px 4px;
+                    background:linear-gradient(180deg, #c59a5b 0%, #2b211b 100%);
+                    border:1px solid #966f38; transition:height 0.35s var(--ease-luxe);">
+                  </div>
+                  <span style="font-size:10.5px; font-weight:700; color:var(--muted);">${d.label}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function weatherCodeMeta(code) {
+        if (code === 0) return { icon: '☀️', desc: 'Clear Highland Sky' };
+        if (code <= 3) return { icon: '⛅', desc: 'Partly Cloudy & Crisp' };
+        if (code === 45 || code === 48) return { icon: '🌫️', desc: 'Highland Mist & Fog' };
+        if (code >= 51 && code <= 67) return { icon: '🌦️', desc: 'Light Mountain Drizzle' };
+        if (code >= 80 && code <= 82) return { icon: '🌧️', desc: 'Passing Rain Showers' };
+        if (code >= 95) return { icon: '⛈️', desc: 'Highland Thunderstorm' };
+        return { icon: '🌤️', desc: 'Cool Highland Breeze' };
+      }
+
+      function getFallbackWeatherData() {
+        const base = new Date();
+        const dailyDates = [];
+        const dailyCodes = [2, 61, 3, 45, 1, 80, 2];
+        const dailyMax = [19, 17, 18, 17, 20, 17, 19];
+        const dailyMin = [11, 12, 11, 10, 11, 12, 11];
+        for (let i = 0; i < 7; i++) {
+          const dt = new Date(base);
+          dt.setDate(base.getDate() + i);
+          dailyDates.push(getLocalDateStr(dt));
+        }
+        return {
+          source: 'Cached Highland Telemetry',
+          current: {
+            temperature_2m: 16.8,
+            apparent_temperature: 16.1,
+            relative_humidity_2m: 82,
+            wind_speed_10m: 9.4,
+            weather_code: 2
+          },
+          daily: {
+            time: dailyDates,
+            weather_code: dailyCodes,
+            temperature_2m_max: dailyMax,
+            temperature_2m_min: dailyMin,
+            precipitation_probability_max: [30, 65, 35, 40, 20, 70, 30]
+          }
+        };
+      }
+
+      function renderWeatherData(payload, sourceLabel) {
+        const cur = payload.current || {};
+        const daily = payload.daily || {};
+        const meta = weatherCodeMeta(Number(cur.weather_code ?? 2));
+
+        const tempEl = document.getElementById('wTemp');
+        if (!tempEl) return;
+
+        tempEl.textContent = `${Math.round(cur.temperature_2m ?? 17)}°C`;
+        document.getElementById('wIcon').textContent = meta.icon;
+        document.getElementById('wDesc').textContent = meta.desc;
+        document.getElementById('wSource').textContent = sourceLabel;
+        document.getElementById('wFeels').textContent = `${Math.round(cur.apparent_temperature ?? 16)}°C`;
+        document.getElementById('wHumidity').textContent = `${Math.round(cur.relative_humidity_2m ?? 82)}%`;
+        document.getElementById('wWind').textContent = `${Math.round(cur.wind_speed_10m ?? 10)} km/h`;
+
+        const rainProb = Array.isArray(daily.precipitation_probability_max) && daily.precipitation_probability_max.length
+          ? daily.precipitation_probability_max[0]
+          : 30;
+        document.getElementById('wRain').textContent = `${rainProb ?? 30}%`;
+
+        const strip = document.getElementById('wForecastStrip');
+        const times = daily.time || [];
+        strip.innerHTML = times.slice(0, 7).map((dStr, idx) => {
+          const parts = dStr.split('-').map(Number);
+          const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+          const dayName = idx === 0 ? 'Today' : dt.toLocaleDateString('en-US', { weekday: 'short' });
+          const fcMeta = weatherCodeMeta(Number((daily.weather_code || [])[idx] ?? 2));
+          const maxT = Math.round((daily.temperature_2m_max || [])[idx] ?? 19);
+          const minT = Math.round((daily.temperature_2m_min || [])[idx] ?? 11);
+          return `
+            <div class="forecast-cell">
+              <div class="fc-day">${dayName}</div>
+              <div class="fc-icon">${fcMeta.icon}</div>
+              <div class="fc-temp">${maxT}°/${minT}°</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      async function fetchWeather() {
+        const url =
+          'https://api.open-meteo.com/v1/forecast?latitude=6.9708&longitude=80.7829' +
+          '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
+          '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+          '&timezone=Asia%2FColombo';
+
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Weather API unavailable');
+          const data = await res.json();
+          try {
+            localStorage.setItem(KEYS.WEATHER, JSON.stringify({ savedAt: Date.now(), data }));
+          } catch (e) {
+            // Ignore storage quota errors
+          }
+          renderWeatherData(data, 'Open-Meteo Live');
+        } catch (err) {
+          try {
+            const cached = JSON.parse(localStorage.getItem(KEYS.WEATHER));
+            if (cached && cached.data) {
+              renderWeatherData(cached.data, 'Cached Live Data');
+              return;
+            }
+          } catch (e) {
+            // Ignore parse error
+          }
+          renderWeatherData(getFallbackWeatherData(), 'Highland Fallback');
+        }
+      }
+
+      function renderReceipt(order) {
+        document.getElementById('invoiceModalTitle').textContent = `Executive Guest Invoice (${order.id})`;
+        const paper = document.getElementById('printArea');
+
+        paper.innerHTML = `
+          <div class="inv-head">
+            <img src="IMG_3964_beb93e.jpeg" alt="The Rustique Logo" onerror="this.style.display='none';" />
+            <h2>${escapeHtml(state.config.name)}</h2>
+            <div class="inv-tagline">${escapeHtml(state.config.sub)}</div>
+            <p class="inv-contact">${escapeHtml(state.config.address)}</p>
+          </div>
+
+          <div class="inv-meta-box">
+            <div class="inv-meta-col">
+              <div class="inv-meta-item"><span>Invoice Number:</span><strong>${escapeHtml(order.id)}</strong></div>
+              <div class="inv-meta-item"><span>Date &amp; Time:</span><strong>${fmtDateTime(order.timestamp)}</strong></div>
+              <div class="inv-meta-item"><span>Business Date:</span><strong>${escapeHtml(order.businessDate)}</strong></div>
+            </div>
+            <div class="inv-meta-col">
+              <div class="inv-meta-item"><span>Order Type:</span><strong>${escapeHtml(order.orderType)}</strong></div>
+              ${order.customer ? `<div class="inv-meta-item"><span>Guest Name:</span><strong>${escapeHtml(order.customer)}</strong></div>` : ''}
+              <div class="inv-meta-item"><span>Status:</span><span class="inv-settled-pill">${escapeHtml(order.settlementStatus || 'SETTLED')}</span></div>
+            </div>
+          </div>
+
+          <div class="inv-table">
+            <div class="inv-row-head">
+              <div>ITEM</div>
+              <div style="text-align:center;">QTY</div>
+              <div style="text-align:right;">PRICE (${escapeHtml(state.config.currency)})</div>
+              <div style="text-align:right;">AMOUNT (${escapeHtml(state.config.currency)})</div>
+            </div>
+            <div>
+              ${order.items.map(it => `
+                <div class="inv-row">
+                  <div style="font-weight:600;">${escapeHtml(it.name)}</div>
+                  <div style="text-align:center; font-weight:700;">${it.qty}</div>
+                  <div style="text-align:right;">${fmtPlain(it.price)}</div>
+                  <div style="text-align:right; font-weight:700;">${fmtPlain(it.price * it.qty)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="inv-summary-wrap">
+            <div class="inv-total">
+              <div class="inv-total-line"><span>Subtotal:</span><strong>${fmtMoney(order.subtotal)}</strong></div>
+              ${order.discountPct > 0 && order.discountAmount > 0 ? `
+                <div class="inv-total-line"><span>Discount (${order.discountPct}%):</span><strong>- ${fmtMoney(order.discountAmount)}</strong></div>
+              ` : ''}
+              ${order.taxPct > 0 && order.taxAmount > 0 ? `
+                <div class="inv-total-line"><span>Govt Tax / VAT (${order.taxPct}%):</span><strong>${fmtMoney(order.taxAmount)}</strong></div>
+              ` : ''}
+              <div class="inv-grand-bar"><span>GRAND TOTAL:</span><span>${fmtMoney(order.total)}</span></div>
+              <div class="inv-total-line"><span>Payment Mode:</span><strong>${escapeHtml(order.paymentMode)}</strong></div>
+              ${order.tenderedInfo ? `<div class="inv-total-line"><span>Cash Tendered:</span><strong>${escapeHtml(order.tenderedInfo)}</strong></div>` : ''}
+              ${order.changeGiven ? `<div class="inv-total-line inv-change-settled"><span>Change Given (Settled):</span><strong>${escapeHtml(order.changeGiven)}</strong></div>` : ''}
+            </div>
+          </div>
+
+          ${order.changeGiven ? `
+            <div class="inv-settled-banner">
+              ✓ CASH SETTLED — Change Given to Guest: ${escapeHtml(order.changeGiven)}
+            </div>
+          ` : ''}
+
+          <div class="footer-note">
+            Thank you for dining with us.
+            <span class="tagline-italic">Flavors Worth the Journey.</span>
+          </div>
+        `;
+
+        document.getElementById('invoiceModal').classList.add('open');
+      }
+
+      // ------------------------------------------------------------------------
+      // CLOCK & EVENT BINDINGS
+      // ------------------------------------------------------------------------
+      function startClock() {
+        const tick = () => {
+          document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+          });
+        };
+        tick();
+        setInterval(tick, 1000);
+      }
+
+      function bindEvents() {
+        document.getElementById('menuSearch').addEventListener('input', renderMenu);
+
+        document.querySelectorAll('.order-type-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.orderType = btn.dataset.orderType;
+            document.querySelectorAll('.order-type-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+          });
+        });
+
+        document.getElementById('checkoutDiscountPct').addEventListener('input', () => {
+          const val = Number(document.getElementById('checkoutDiscountPct').value);
+          document.querySelectorAll('[data-disc]').forEach(b => {
+            b.classList.toggle('active', Number(b.dataset.disc) === val);
+          });
+          updateCheckoutUI();
+        });
+
+        document.getElementById('tenderedLkrInput').addEventListener('input', updateCheckoutUI);
+        document.getElementById('tenderedUsdInput').addEventListener('input', updateCheckoutUI);
+
+        document.querySelectorAll('#payModesGrid .pay-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.checkout.paymentMode = btn.dataset.mode;
+            document.querySelectorAll('#payModesGrid .pay-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            updateCheckoutUI();
+          });
+        });
+
+        document.getElementById('confirmSettleBtn').addEventListener('click', confirmSettlement);
+
+        // End-of-Day Modal triggers (System Admin only)
+        document.getElementById('headerEodBtn').addEventListener('click', openEodModal);
+        document.getElementById('dashEodBtn').addEventListener('click', openEodModal);
+        document.getElementById('reportsEodBtn').addEventListener('click', openEodModal);
+        document.getElementById('eodTargetDateSelect').addEventListener('change', updateEodSummaryPreview);
+        document.getElementById('confirmEodBtn').addEventListener('click', executeDayEndClosing);
+
+        // Reports subtabs & audit controls
+        document.querySelectorAll('#reportSubtabs .subtab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#reportSubtabs .subtab').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('#reportsView .subview').forEach(sv => sv.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(btn.dataset.sub).classList.add('active');
+          });
+        });
+
+        document.getElementById('auditDateFilter').addEventListener('change', renderAuditLedger);
+        document.getElementById('clearAuditDateBtn').addEventListener('click', () => {
+          document.getElementById('auditDateFilter').value = '';
+          renderAuditLedger();
+        });
+        document.getElementById('exportDayByDayCsvBtn').addEventListener('click', exportDayByDayCsv);
+        document.getElementById('exportAuditCsvBtn').addEventListener('click', exportAuditCsv);
+
+        document.getElementById('refreshWeatherBtn').addEventListener('click', () => {
+          fetchWeather();
+          showToast('Syncing Nuwara Eliya weather...');
+        });
+
+        document.getElementById('historySearch').addEventListener('input', renderHistory);
+        document.getElementById('historyPaymentFilter').addEventListener('change', renderHistory);
+
+        document.getElementById('addMenuForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!isSystemAdmin()) return;
+          const name = document.getElementById('newItemName').value.trim();
+          const cat = document.getElementById('newItemCat').value;
+          const price = parseFloat(document.getElementById('newItemPrice').value);
+          const icon = document.getElementById('newItemIcon').value;
+
+          if (!name || isNaN(price) || price <= 0) return;
+
+          state.menu.unshift({
+            id: Date.now(),
+            name,
+            cat,
+            price,
+            icon,
+            available: true
+          });
+
+          saveState();
+          e.target.reset();
+          renderManageMenu();
+          showToast(`Added "${name}" to live POS menu.`);
+        });
+
+        // System Admin-only Staff Creation & PIN Reset
+        document.getElementById('createUserForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!isSystemAdmin()) return;
+
+          const fullName = document.getElementById('newStaffFullName').value.trim();
+          const username = document.getElementById('newStaffUsername').value.trim();
+          const role = document.getElementById('newStaffRole').value;
+          const password = document.getElementById('newStaffPassword').value.trim();
+          const status = document.getElementById('newStaffStatus').value;
+
+          if (!fullName || !username || password.length < 4) return;
+
+          if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+            showToast(`Username "${username}" already exists. Choose a unique username.`);
+            return;
+          }
+
+          state.users.push({
+            id: 'usr-' + Date.now(),
+            fullName,
+            username,
+            password,
+            role,
+            status,
+            isPrimaryAdmin: false,
+            createdAt: new Date().toISOString()
+          });
+
+          saveState();
+          e.target.reset();
+          renderStaffUsers();
+          showToast(`Created ${role} account for ${fullName} (${username}).`);
+        });
+
+        document.getElementById('userResetForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!isSystemAdmin()) return;
+          const userId = document.getElementById('resetUserIdInput').value;
+          const newPass = document.getElementById('resetNewPassInput').value.trim();
+          if (newPass.length < 4) return;
+
+          const usr = state.users.find(u => u.id === userId);
+          if (!usr || usr.isPrimaryAdmin || usr.username === 'Shan') return;
+
+          usr.password = newPass;
+          saveState();
+          closeModal('userResetModal');
+          showToast(`Updated password/PIN for ${usr.username}.`);
+        });
+
+        document.getElementById('settingsForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!isSystemAdmin()) return;
+          state.config.name = document.getElementById('cfgName').value.trim() || DEFAULT_CONFIG.name;
+          state.config.sub = document.getElementById('cfgSub').value.trim() || DEFAULT_CONFIG.sub;
+          state.config.address = document.getElementById('cfgAddress').value.trim() || DEFAULT_CONFIG.address;
+          state.config.currency = document.getElementById('cfgCurrency').value.trim() || DEFAULT_CONFIG.currency;
+          state.config.tax = Math.max(0, parseFloat(document.getElementById('cfgTax').value) || 0);
+          state.config.usdRate = Math.max(1, parseFloat(document.getElementById('cfgUsdRate').value) || 300);
+          state.config.activeBusinessDate = document.getElementById('cfgActiveDate').value || getLocalDateStr();
+
+          saveState();
+          applyConfigUI();
+          renderMenu();
+          renderCart();
+          showToast('Settings saved successfully.');
+        });
+
+        // Two-click confirmation reset without browser confirm()
+        const resetBtn = document.getElementById('resetDataBtn');
+        let armed = false;
+        let timer = null;
+        resetBtn.addEventListener('click', () => {
+          if (!isSystemAdmin()) return;
+          if (!armed) {
+            armed = true;
+            resetBtn.textContent = 'Click Again Within 5s to Confirm Reset';
+            timer = setTimeout(() => {
+              armed = false;
+              resetBtn.textContent = 'Reset Demo Data';
+            }, 5000);
+          } else {
+            clearTimeout(timer);
+            armed = false;
+            resetBtn.textContent = 'Reset Demo Data';
+            state.config = { ...DEFAULT_CONFIG, activeBusinessDate: getLocalDateStr() };
+            state.menu = [...DEFAULT_MENU];
+            state.orders = createSeedOrders();
+            state.dayEnds = [];
+            state.cart = [];
+            saveState();
+            applyConfigUI();
+            renderCategories();
+            renderMenu();
+            renderCart();
+            renderReports();
+            showToast('Demo data restored to defaults.');
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        initAuth();
+        initGalleryToggle();
+        setupTabs();
+        startClock();
+        applyConfigUI();
+        renderCategories();
+        renderMenu();
+        renderCart();
+        bindEvents();
+        fetchWeather();
+      });
+    })();
+  </script>
+</body>
+</html>
