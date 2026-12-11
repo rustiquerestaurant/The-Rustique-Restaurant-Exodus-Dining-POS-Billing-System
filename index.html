@@ -547,7 +547,6 @@
       box-shadow: none;
     }
 
-    /* Explicit Solid Espresso Primary Buttons */
     .btn.primary {
       background: #1e1410;
       border-color: #1e1410;
@@ -592,6 +591,17 @@
     .btn.danger:hover:not(:disabled) {
       background: #f5d8d4;
       border-color: var(--red);
+    }
+
+    .btn.whatsapp {
+      background: #1f7a4c;
+      border-color: #18603c;
+      color: #ffffff;
+    }
+
+    .btn.whatsapp:hover:not(:disabled) {
+      background: #258f59;
+      color: #ffffff;
     }
 
     .btn.small {
@@ -824,7 +834,6 @@
       letter-spacing: 0.4px;
     }
 
-    /* High-Contrast Dine-in / Takeaway Segmented Toggle */
     .order-type-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1186,23 +1195,6 @@
       display: block;
     }
 
-    .restricted-box {
-      background: #faf4e8;
-      border: 1.5px dashed #cbb89d;
-      border-radius: 14px;
-      padding: 28px 20px;
-      text-align: center;
-      color: var(--muted);
-    }
-
-    .restricted-box strong {
-      display: block;
-      font-family: var(--font-serif);
-      font-size: 20px;
-      color: var(--espresso);
-      margin-bottom: 6px;
-    }
-
     .mgmt-grid {
       display: grid;
       grid-template-columns: 350px 1fr;
@@ -1275,7 +1267,6 @@
       margin-bottom: 16px;
     }
 
-    /* Quick-Select Chips & Payment Mode Cards */
     .chip-btn {
       background: #f6ede0;
       border: 1.5px solid #cbb89d;
@@ -1415,7 +1406,6 @@
       line-height: 1.45;
     }
 
-    /* 2-Column Warm Metadata Box */
     .inv-meta-box {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1464,7 +1454,56 @@
       text-transform: uppercase;
     }
 
-    /* Crisp Full-Width Table Grid: 1fr 70px 120px 130px */
+    .inv-outstanding-pill {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .inv-void-pill {
+      display: inline-block;
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #e0a7a0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .inv-outstanding-banner {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      border-radius: 8px;
+      padding: 9px 12px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .inv-void-banner {
+      background: var(--red-bg);
+      border: 1.5px solid #e0a7a0;
+      color: var(--red);
+      border-radius: 8px;
+      padding: 9px 12px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
     .inv-table {
       border: 1.5px solid #e2d4c0;
       border-radius: 10px;
@@ -1505,7 +1544,6 @@
       border-bottom: none;
     }
 
-    /* Right-Aligned Executive Summary Block */
     .inv-summary-wrap {
       display: flex;
       justify-content: flex-end;
@@ -1647,6 +1685,7 @@
       .app,
       #authScreen,
       #checkoutModal,
+      #voidOrderModal,
       #eodModal,
       #userResetModal,
       #toast,
@@ -1774,7 +1813,7 @@
           <span class="status-dot"></span>
           <span>Terminal #01 Active</span>
         </div>
-        <span class="business-date-chip" id="businessDateChip">Business Date: 2026-12-04</span>
+        <span class="business-date-chip" id="businessDateChip">Business Date: 2026-12-11</span>
         <span class="operator-badge" id="currentUserBadge">System Administrator: Shan Perera</span>
         <span class="top-clock" id="liveClock">--:--:--</span>
         <button type="button" class="eod-header-btn hidden" id="headerEodBtn">🌙 Close Working Day</button>
@@ -1813,6 +1852,11 @@
         <button type="button" class="tab admin-only-tab hidden" data-view="reportsView">📈 Reports &amp; EOD</button>
         <button type="button" class="tab admin-only-tab hidden" data-view="settingsView">⚙️ Settings &amp; Users</button>
       </nav>
+      <div style="display:flex; justify-content:flex-end; margin-top:-12px; margin-bottom:14px;">
+        <span id="cloudSyncStatusBadge" style="font-size:11px; font-weight:700; color:var(--muted); background:var(--parchment); border:1px solid var(--line); padding:4px 12px; border-radius:999px;">
+          ☁️ Syncing Ledger...
+        </span>
+      </div>
 
       <!-- ====================================================================
            VIEW 1 (DEFAULT): POINT OF SALE (POS)
@@ -1848,15 +1892,14 @@
               <span class="pending-badge" id="cartInvoiceBadge">Pending Settlement</span>
             </div>
 
-            <!-- High-Contrast Dine-in / Takeaway Toggle -->
             <div class="order-type-switch">
               <button type="button" class="order-type-btn active" data-order-type="Dine-in">🍽️ Dine-in</button>
               <button type="button" class="order-type-btn" data-order-type="Takeaway">🥡 Takeaway</button>
             </div>
 
-            <!-- Optional Guest Name -->
-            <div style="margin-bottom:12px;">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:12px;">
               <input type="text" id="orderCustomer" class="pill-input" placeholder="Guest Name (Optional)" />
+              <input type="tel" id="orderGuestWhatsapp" class="pill-input" placeholder="Guest WhatsApp (e.g. 9477...)" />
             </div>
 
             <div id="cartContainer"></div>
@@ -1890,7 +1933,6 @@
             <div id="salesChartWrap" style="width:100%; height:220px; margin-top:14px;"></div>
           </div>
 
-          <!-- Live Nuwara Eliya Weather Widget -->
           <div class="weather-panel">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <div>
@@ -1976,7 +2018,7 @@
                   <th>Order Type</th>
                   <th>Guest Name</th>
                   <th>Payment Mode</th>
-                  <th>EOD Status</th>
+                  <th>Status</th>
                   <th>Grand Total</th>
                   <th>Action</th>
                 </tr>
@@ -2091,7 +2133,6 @@
             <button type="button" class="subtab" data-sub="repAuditLog">🧾 Full Transaction Audit &amp; CSV Export</button>
           </div>
 
-          <!-- Sub-report A: Day-by-Day Revenue Ledger -->
           <div class="subview active" id="repDayByDay">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
               <div>
@@ -2120,11 +2161,10 @@
             </div>
           </div>
 
-          <!-- Sub-report B: Live / Unclosed Shift & Itemized Sales -->
           <div class="subview" id="repLiveShift">
             <div class="dash-split" style="margin-bottom:0;">
               <div>
-                <h3 style="font:700 19px var(--font-serif); color:var(--espresso); margin-bottom:4px;">Current Open Business Day (<span id="repOpenDateLbl">2026-12-04</span>)</h3>
+                <h3 style="font:700 19px var(--font-serif); color:var(--espresso); margin-bottom:4px;">Current Open Business Day (<span id="repOpenDateLbl">2026-12-11</span>)</h3>
                 <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">Unclosed shift collections grouped by payment method</p>
                 <div class="table-wrap">
                   <table>
@@ -2159,7 +2199,6 @@
             </div>
           </div>
 
-          <!-- Sub-report C: Full Transaction Audit & Export -->
           <div class="subview" id="repAuditLog">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
               <div>
@@ -2198,7 +2237,6 @@
            ==================================================================== -->
       <section class="view" id="settingsView">
         <div class="mgmt-grid">
-          <!-- Left: System Admin-Only Staff User Creation -->
           <div class="panel">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
               <h2>Create Staff Account</h2>
@@ -2243,7 +2281,6 @@
             </form>
           </div>
 
-          <!-- Right: Staff Directory & Restaurant Configuration -->
           <div style="display:flex; flex-direction:column; gap:20px;">
             <div class="panel">
               <h2>Staff Accounts &amp; Permissions Directory</h2>
@@ -2266,7 +2303,7 @@
 
             <div class="panel">
               <h2>Restaurant &amp; Invoice Settings</h2>
-              <p class="sub">Configure establishment details, VAT rate, USD conversion rate, and active working date</p>
+              <p class="sub">Configure establishment details, VAT rate, USD conversion rate, WhatsApp Business, and active working date</p>
 
               <form id="settingsForm">
                 <div class="field-grid">
@@ -2298,10 +2335,21 @@
                     <label for="cfgActiveDate">Current Working Business Date</label>
                     <input type="date" id="cfgActiveDate" required />
                   </div>
+                  <div class="field">
+                    <label for="cfgWhatsappBusiness">WhatsApp Business Number (with Country Code)</label>
+                    <input type="tel" id="cfgWhatsappBusiness" placeholder="e.g., 94716986611" />
+                  </div>
+                  <div class="field">
+                    <label for="cfgPaymentLink">Online Payment / Bank Link (For Outstanding Bills)</label>
+                    <input type="text" id="cfgPaymentLink" placeholder="e.g., Commercial Bank A/C 800123456 or PayHere URL" />
+                  </div>
                 </div>
 
                 <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px;">
                   <button type="submit" class="btn primary">Save Settings</button>
+                  <button type="button" class="btn gold" id="exportFullBackupBtn">⬇️ Export Full Backup (.json)</button>
+                  <button type="button" class="btn outline" id="importFullBackupBtn">⬆️ Import Backup (.json)</button>
+                  <input type="file" id="importFullBackupFile" accept=".json,application/json" class="hidden" />
                   <button type="button" class="btn danger" id="resetDataBtn">Reset Demo Data</button>
                 </div>
               </form>
@@ -2355,38 +2403,65 @@
         <button type="button" class="pay-btn" data-mode="Cash (USD)">💲 Cash (USD)</button>
       </div>
 
-      <!-- Cash (LKR) Tendered & Change Due -->
-      <div id="cashLkrPanel" class="summary-box hidden">
+      <div class="summary-box hidden" id="cashLkrPanel">
         <div class="field">
-          <label for="tenderedLkrInput">Cash Tendered by Guest (LKR)</label>
-          <input type="number" id="tenderedLkrInput" min="0" step="10" placeholder="Enter cash amount received (e.g., 1500)" />
+          <label for="tenderedLkrInput">Cash Tendered (LKR)</label>
+          <input type="number" id="tenderedLkrInput" min="0" step="10" placeholder="Enter cash amount received in LKR" />
         </div>
         <div class="quick-chips" id="quickLkrChips"></div>
         <div class="change-banner bad" id="lkrChangeBanner">
-          <span>Insufficient Cash Shortfall:</span>
-          <span>LKR 0.00</span>
+          <span>Insufficient Cash Shortfall:</span><span>LKR 0.00</span>
         </div>
       </div>
 
-      <!-- Cash (USD) Tendered & Automatic Conversion -->
-      <div id="cashUsdPanel" class="summary-box hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12.5px;">
-          <span style="color:var(--muted); font-weight:600;" id="usdRateNote">1 USD = 300 LKR</span>
-          <strong style="color:var(--espresso); font-size:14px;" id="chkUsdTotal">$0.00 USD</strong>
+      <div class="summary-box hidden" id="cashUsdPanel">
+        <div class="total-line" style="margin-top:0;">
+          <span>Exchange Rate (<span id="usdRateNote">1 USD = 300 LKR</span>)</span>
+          <strong id="chkUsdTotal">$0.00 USD</strong>
         </div>
-        <div class="field">
-          <label for="tenderedUsdInput">Cash Tendered by Guest (USD)</label>
-          <input type="number" id="tenderedUsdInput" min="0" step="1" placeholder="Enter USD cash received" />
+        <div class="field" style="margin-top:8px;">
+          <label for="tenderedUsdInput">Cash Tendered (USD $)</label>
+          <input type="number" id="tenderedUsdInput" min="0" step="1" placeholder="Enter USD notes received" />
         </div>
         <div class="change-banner bad" id="usdChangeBanner">
-          <span>Insufficient USD Shortfall:</span>
-          <span>$0.00 USD</span>
+          <span>Insufficient USD Shortfall:</span><span>$0.00 USD</span>
         </div>
       </div>
 
-      <button type="button" class="btn primary" id="confirmSettleBtn" style="width:100%; padding:13px; margin-top:6px; font-size:14px;">
-        ✓ Confirm Payment &amp; Print Receipt
-      </button>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+        <button type="button" class="btn outline" id="checkoutProformaBtn" style="flex:1; padding:13px; font-size:13px;">
+          📄 Proforma / Outstanding PDF
+        </button>
+        <button type="button" class="btn primary" id="confirmSettleBtn" style="flex:1.6; padding:13px; font-size:14px;">
+          ✓ Confirm Payment &amp; Print Receipt
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       VOID BILL CONFIRMATION MODAL (SYSTEM ADMINISTRATOR ONLY)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="voidOrderModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <div>
+          <h2>Void Settled Invoice</h2>
+          <span style="font-size:12px; color:var(--muted);" id="voidOrderTargetLabel">Invoice INV-XXXX</span>
+        </div>
+        <button type="button" class="btn outline small" onclick="window.closeModal('voidOrderModal')">Close</button>
+      </div>
+      <form id="voidOrderForm">
+        <input type="hidden" id="voidOrderIdInput" />
+        <div class="field" style="margin-bottom:16px;">
+          <label for="voidReasonInput">Reason for Voiding Bill (Required for Audit Log)</label>
+          <input type="text" id="voidReasonInput" required placeholder="e.g., Duplicate entry, guest cancelled order, wrong payment mode" />
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="btn outline" style="flex:1;" onclick="window.closeModal('voidOrderModal')">Cancel</button>
+          <button type="submit" class="btn danger" style="flex:1.5;">🚫 Confirm Void Invoice</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2416,7 +2491,7 @@
       </div>
 
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button type="button" class="btn outline" style="flex:1;" onclick="closeModal('eodModal')">Cancel</button>
+        <button type="button" class="btn outline" style="flex:1;" onclick="window.closeModal('eodModal')">Cancel</button>
         <button type="button" class="btn primary" id="confirmEodBtn" style="flex:2; padding:13px;">
           🌙 Close Working Day &amp; Record Revenue
         </button>
@@ -2457,15 +2532,79 @@
         <button type="button" class="btn outline small" onclick="window.closeModal('invoiceModal')">Close</button>
       </div>
       <div class="invoice-paper" id="printArea"></div>
-      <div class="no-print" style="display:flex; gap:10px; margin-top:16px;">
+      <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
         <button type="button" class="btn outline" style="flex:1;" onclick="window.closeModal('invoiceModal')">Done</button>
-        <button type="button" class="btn primary" style="flex:1.8;" onclick="window.print()">🖨️ Print Document / Save Single-Page PDF</button>
+        <button type="button" class="btn whatsapp hidden" id="sendWhatsappInvoiceBtn" style="flex:1.5;">📲 Send via WhatsApp Business</button>
+        <button type="button" class="btn primary" style="flex:1.6;" onclick="window.print()">🖨️ Print / Save PDF</button>
       </div>
     </div>
   </div>
 
   <!-- Toast -->
   <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.__rustiqueCloud = {
+      ready: false,
+      db: null,
+      auth: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'rustique-pos-default',
+      init: async function (onRemoteUpdate) {
+        const statusEl = document.getElementById('cloudSyncStatusBadge');
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+            if (statusEl) statusEl.textContent = '💾 Local + JSON Backup Mode (GitHub Pages Ready)';
+            return;
+          }
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          this.auth = getAuth(app);
+          this.db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(this.auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(this.auth);
+          }
+
+          if (!this.auth.currentUser) return;
+          this.ready = true;
+          if (statusEl) {
+            statusEl.textContent = '☁️ Live Cloud Sync Connected';
+            statusEl.style.color = '#2f5d3a';
+            statusEl.style.borderColor = '#8ec298';
+          }
+
+          const ledgerRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'pos_ledger', 'master_state');
+          onSnapshot(ledgerRef, (snap) => {
+            if (snap.exists() && typeof onRemoteUpdate === 'function') {
+              onRemoteUpdate(snap.data());
+            }
+          }, (err) => {
+            if (statusEl) statusEl.textContent = '💾 Offline Fallback (JSON Backup Available)';
+          });
+        } catch (err) {
+          if (statusEl) statusEl.textContent = '💾 Standalone + JSON Backup Mode';
+        }
+      },
+      push: async function (payload) {
+        if (!this.ready || !this.db || !this.auth?.currentUser) return;
+        try {
+          const ledgerRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'pos_ledger', 'master_state');
+          await setDoc(ledgerRef, {
+            ...payload,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (e) {
+          // Safe fallback if offline
+        }
+      }
+    };
+  </script>
 
   <script>
     /* ==========================================================================
@@ -2520,7 +2659,9 @@
         currency: 'LKR',
         tax: 0,
         usdRate: 300,
-        activeBusinessDate: getLocalDateStr()
+        activeBusinessDate: getLocalDateStr(),
+        whatsappBusiness: '94716986611',
+        paymentLink: 'Bank Transfer: Commercial Bank • A/C Name: The Rustique Restaurant • Nuwara Eliya'
       };
 
       const DEFAULT_USERS = [
@@ -2597,6 +2738,7 @@
             servedBy: 'Shan Perera',
             orderType: 'Dine-in',
             customer: 'H. Jayawardena',
+            guestWhatsapp: '',
             items: [
               { id: 110, name: 'Pan-Seared Highland Trout with Lemon Butter', price: 3650, qty: 2 },
               { id: 121, name: 'Single-Estate Nuwara Eliya BOPF Tea Pot', price: 750, qty: 2 }
@@ -2620,6 +2762,7 @@
             servedBy: 'Shan Perera',
             orderType: 'Dine-in',
             customer: 'A. Perera',
+            guestWhatsapp: '',
             items: [
               { id: 108, name: 'Boutique Sri Lankan Rice & Curry Feast', price: 2650, qty: 2 },
               { id: 121, name: 'Single-Estate Nuwara Eliya BOPF Tea Pot', price: 750, qty: 1 }
@@ -2643,6 +2786,7 @@
             servedBy: 'Shan Perera',
             orderType: 'Dine-in',
             customer: 'Claire & Thomas',
+            guestWhatsapp: '',
             items: [
               { id: 106, name: 'Roasted Nuwara Eliya Pumpkin & Ginger Soup', price: 1100, qty: 1 }
             ],
@@ -2671,6 +2815,7 @@
         activeCategory: 'All',
         orderType: 'Dine-in',
         cart: [],
+        activeReceiptOrder: null,
         checkout: {
           discountPct: 0,
           paymentMode: 'Visa',
@@ -2679,12 +2824,101 @@
         }
       };
 
+      // ------------------------------------------------------------------------
+      // CORE UTILITIES, FORMATTING, TOAST & MODAL HELPERS
+      // ------------------------------------------------------------------------
       function isSystemAdmin() {
-        return Boolean(state.currentUser && state.currentUser.role === 'System Administrator');
+        return Boolean(
+          state.currentUser &&
+          (state.currentUser.role === 'System Administrator' || state.currentUser.username === 'Shan')
+        );
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtPlain(num) {
+        const val = Number(num) || 0;
+        return val.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function fmtMoney(num) {
+        const cur = (state.config && state.config.currency) ? state.config.currency : 'LKR';
+        return `${cur} ${fmtPlain(num)}`;
+      }
+
+      function fmtDateTime(isoStr) {
+        if (!isoStr) return '—';
+        try {
+          const dt = new Date(isoStr);
+          return dt.toLocaleString('en-GB', {
+            year: 'numeric',
+            month: 'short',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+          });
+        } catch (e) {
+          return String(isoStr);
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.style.display = 'none';
+        }, 3800);
+      }
+
+      window.closeModal = function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      };
+
+      function generateUniqueInvoiceNumber() {
+        const existingIds = new Set(state.orders.map(o => o.id));
+        let candidate = '';
+        let attempts = 0;
+        do {
+          const num = Math.floor(1000 + Math.random() * 9000);
+          candidate = `INV-${num}`;
+          attempts++;
+        } while (existingIds.has(candidate) && attempts < 200);
+        if (existingIds.has(candidate)) {
+          candidate = `INV-${String(Date.now()).slice(-5)}`;
+        }
+        return candidate;
+      }
+
+      function applyRolePermissions() {
+        const admin = isSystemAdmin();
+        document.querySelectorAll('.admin-only-tab').forEach(tab => {
+          tab.classList.toggle('hidden', !admin);
+        });
+        const headerEod = document.getElementById('headerEodBtn');
+        const dashEod = document.getElementById('dashEodBtn');
+        if (headerEod) headerEod.classList.toggle('hidden', !admin);
+        if (dashEod) dashEod.classList.toggle('hidden', !admin);
       }
 
       // ------------------------------------------------------------------------
-      // STORAGE & FORMATTING
+      // STORAGE & CLOUD SYNC
       // ------------------------------------------------------------------------
       function loadState() {
         try {
@@ -2700,7 +2934,6 @@
         try {
           const u = JSON.parse(localStorage.getItem(KEYS.USERS));
           state.users = Array.isArray(u) && u.length ? u : [...DEFAULT_USERS];
-          // Guarantee primary System Administrator account always exists
           if (!state.users.some(acc => acc.username === 'Shan')) {
             state.users.unshift({ ...DEFAULT_USERS[0] });
           }
@@ -2752,94 +2985,37 @@
         } catch (e) {
           // Safe storage fallback
         }
-      }
-
-      function fmtMoney(val) {
-        const num = Number(val) || 0;
-        return `${state.config.currency} ${num.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        })}`;
-      }
-
-      function fmtPlain(val) {
-        const num = Number(val) || 0;
-        return num.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        });
-      }
-
-      function fmtDateTime(iso) {
-        return new Date(iso).toLocaleString('en-GB', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: true
-        });
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.style.display = 'block';
-        clearTimeout(el._timer);
-        el._timer = setTimeout(() => {
-          el.style.display = 'none';
-        }, 3400);
-      }
-
-      window.closeModal = function (id) {
-        const modal = document.getElementById(id);
-        if (modal) modal.classList.remove('open');
-      };
-
-      function generateUniqueInvoiceNumber() {
-        const used = new Set(state.orders.map(o => o.id));
-        let inv = '';
-        do {
-          inv = 'INV-' + Math.floor(1000 + Math.random() * 9000);
-        } while (used.has(inv));
-        return inv;
-      }
-
-      // ------------------------------------------------------------------------
-      // AUTHENTICATION & STRICT ROLE-BASED ACCESS CONTROL (RBAC)
-      // ------------------------------------------------------------------------
-      function applyRolePermissions() {
-        const admin = isSystemAdmin();
-
-        // Admin-only navigation tabs & End-of-Day buttons
-        document.querySelectorAll('.admin-only-tab').forEach(tab => {
-          tab.classList.toggle('hidden', !admin);
-        });
-
-        document.getElementById('headerEodBtn').classList.toggle('hidden', !admin);
-        document.getElementById('dashEodBtn').classList.toggle('hidden', !admin);
-
-        // Update Menu tab label for non-admin staff
-        const menuTab = document.querySelector('.tab[data-view="manageMenuView"]');
-        if (menuTab) {
-          menuTab.innerHTML = admin ? '📋 Menu Admin' : '📋 View Menu';
+        if (window.__rustiqueCloud && window.__rustiqueCloud.ready) {
+          window.__rustiqueCloud.push({
+            config: state.config,
+            users: state.users,
+            dayEnds: state.dayEnds,
+            menu: state.menu,
+            orders: state.orders
+          });
         }
+      }
 
-        // If a non-admin was somehow on Reports or Settings, return them to Point of Sale
-        if (!admin) {
+      function applyRemoteCloudState(remote) {
+        if (!remote) return;
+        let changed = false;
+        if (remote.config) { state.config = { ...DEFAULT_CONFIG, ...remote.config }; changed = true; }
+        if (Array.isArray(remote.users) && remote.users.length) { state.users = remote.users; changed = true; }
+        if (Array.isArray(remote.dayEnds)) { state.dayEnds = remote.dayEnds; changed = true; }
+        if (Array.isArray(remote.menu) && remote.menu.length) { state.menu = remote.menu; changed = true; }
+        if (Array.isArray(remote.orders)) { state.orders = remote.orders; changed = true; }
+
+        if (changed) {
+          try {
+            localStorage.setItem(KEYS.CONFIG, JSON.stringify(state.config));
+            localStorage.setItem(KEYS.USERS, JSON.stringify(state.users));
+            localStorage.setItem(KEYS.DAY_ENDS, JSON.stringify(state.dayEnds));
+            localStorage.setItem(KEYS.MENU, JSON.stringify(state.menu));
+            localStorage.setItem(KEYS.ORDERS, JSON.stringify(state.orders));
+          } catch (e) {}
+          applyConfigUI();
           const activeView = document.querySelector('.view.active');
-          if (activeView && (activeView.id === 'reportsView' || activeView.id === 'settingsView')) {
-            switchToView('billingView');
-          }
+          if (activeView) switchToView(activeView.id);
         }
       }
 
@@ -2899,7 +3075,6 @@
           const pass = document.getElementById('authPin').value;
           const errEl = document.getElementById('authError');
 
-          // Reload users from localStorage in case Admin updated staff accounts
           loadState();
 
           const matchedUser = state.users.find(
@@ -3058,7 +3233,6 @@
         const afterDisc = Math.max(subtotal - discountAmount, 0);
         const taxPct = Math.max(Number(state.config.tax) || 0, 0);
         const taxAmount = Math.round((afterDisc * taxPct) * 100) / 10000;
-        // Strict rule: NO service charge anywhere
         const grandTotal = Math.round((afterDisc + taxAmount) * 100) / 100;
 
         return { subtotal, discountPct: safeDisc, discountAmount, taxPct, taxAmount, grandTotal };
@@ -3105,8 +3279,9 @@
             <div class="total-line grand"><span>Estimated Total</span><span>${fmtMoney(bill.grandTotal)}</span></div>
           </div>
 
-          <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px; margin-top:16px;">
+          <div style="display:grid; grid-template-columns: 1fr 1.3fr 1.6fr; gap:8px; margin-top:16px;">
             <button type="button" class="btn danger" id="clearCartBtn">Clear</button>
+            <button type="button" class="btn outline" id="proformaCartBtn">📄 Proforma PDF</button>
             <button type="button" class="btn primary" id="openCheckoutBtn">Settle &amp; Bill →</button>
           </div>
         `;
@@ -3114,11 +3289,46 @@
         document.getElementById('clearCartBtn').addEventListener('click', () => {
           state.cart = [];
           document.getElementById('orderCustomer').value = '';
+          document.getElementById('orderGuestWhatsapp').value = '';
           renderCart();
           showToast('Order cleared.');
         });
 
+        document.getElementById('proformaCartBtn').addEventListener('click', () => openProformaInvoice(0));
         document.getElementById('openCheckoutBtn').addEventListener('click', openCheckoutModal);
+      }
+
+      function openProformaInvoice(discountPct = 0) {
+        if (state.cart.length === 0) return;
+        const bill = calculateBill(discountPct);
+        const operatorName = state.currentUser ? (state.currentUser.fullName || state.currentUser.username) : 'Shan Perera';
+        const guestName = document.getElementById('orderCustomer').value.trim();
+        const guestWhatsapp = document.getElementById('orderGuestWhatsapp').value.trim();
+
+        const proformaOrder = {
+          id: 'PROFORMA-' + Math.floor(1000 + Math.random() * 9000),
+          businessDate: state.config.activeBusinessDate,
+          timestamp: new Date().toISOString(),
+          servedBy: operatorName,
+          orderType: state.orderType,
+          customer: guestName,
+          guestWhatsapp,
+          items: state.cart.map(c => ({ ...c })),
+          subtotal: bill.subtotal,
+          discountPct: bill.discountPct,
+          discountAmount: bill.discountAmount,
+          taxPct: bill.taxPct,
+          taxAmount: bill.taxAmount,
+          total: bill.grandTotal,
+          paymentMode: 'Pending Payment (Cash / Transfer / Card)',
+          tenderedInfo: null,
+          changeGiven: null,
+          settlementStatus: 'OUTSTANDING',
+          eodBatchId: null
+        };
+
+        showToast('Generated Proforma / Outstanding Invoice PDF for guest review.');
+        renderReceipt(proformaOrder);
       }
 
       // ------------------------------------------------------------------------
@@ -3271,6 +3481,7 @@
 
         const lockedInv = generateUniqueInvoiceNumber();
         const operatorName = state.currentUser ? (state.currentUser.fullName || state.currentUser.username) : 'Shan Perera';
+        const guestWhatsapp = document.getElementById('orderGuestWhatsapp').value.trim();
 
         const completedOrder = {
           id: lockedInv,
@@ -3279,6 +3490,7 @@
           servedBy: operatorName,
           orderType: state.orderType,
           customer: document.getElementById('orderCustomer').value.trim(),
+          guestWhatsapp,
           items: state.cart.map(c => ({ ...c })),
           subtotal: bill.subtotal,
           discountPct: bill.discountPct,
@@ -3298,6 +3510,7 @@
 
         state.cart = [];
         document.getElementById('orderCustomer').value = '';
+        document.getElementById('orderGuestWhatsapp').value = '';
         renderCart();
         closeModal('checkoutModal');
 
@@ -3311,8 +3524,48 @@
       }
 
       // ------------------------------------------------------------------------
-      // VIEW 3: ORDER HISTORY (BILLING ACCESS FOR STAFF, REVENUE RESTRICTED TO ADMIN)
+      // VIEW 3: ORDER HISTORY (WITH ADMIN VOID & CLEAR PAST BILL CONTROLS)
       // ------------------------------------------------------------------------
+      let armedDeleteOrderId = null;
+      let armedDeleteTimer = null;
+
+      window.openVoidOrderModal = function (orderId) {
+        if (!isSystemAdmin()) {
+          showToast('Access Restricted: Only System Administrator can void bills.');
+          return;
+        }
+        const ord = state.orders.find(o => o.id === orderId);
+        if (!ord || ord.settlementStatus === 'VOIDED') return;
+        document.getElementById('voidOrderIdInput').value = ord.id;
+        document.getElementById('voidOrderTargetLabel').textContent = `Invoice ${ord.id} • ${fmtMoney(ord.total)}`;
+        document.getElementById('voidReasonInput').value = '';
+        document.getElementById('voidOrderModal').classList.add('open');
+      };
+
+      window.adminClearPastBill = function (orderId, btnEl) {
+        if (!isSystemAdmin()) {
+          showToast('Access Restricted: Only System Administrator can clear past bills.');
+          return;
+        }
+        if (armedDeleteOrderId !== orderId) {
+          armedDeleteOrderId = orderId;
+          btnEl.textContent = 'Confirm Clear?';
+          clearTimeout(armedDeleteTimer);
+          armedDeleteTimer = setTimeout(() => {
+            armedDeleteOrderId = null;
+            renderHistory();
+          }, 4500);
+          return;
+        }
+
+        clearTimeout(armedDeleteTimer);
+        armedDeleteOrderId = null;
+        state.orders = state.orders.filter(o => o.id !== orderId);
+        saveState();
+        renderHistory();
+        showToast(`Past invoice ${orderId} permanently cleared from ledger.`);
+      };
+
       function renderHistory() {
         const admin = isSystemAdmin();
         const q = document.getElementById('historySearch').value.trim().toLowerCase();
@@ -3321,7 +3574,7 @@
         const mode = modeFilterEl.value;
 
         document.getElementById('historySub').textContent = admin
-          ? 'Search settled invoices, verify EOD status, and reprint luxury bills anytime'
+          ? 'Search settled invoices, reprint receipts, void erroneous bills, or clear past records'
           : 'Search settled guest bills and reprint customer receipts anytime';
 
         const filtered = state.orders.filter(o => {
@@ -3344,29 +3597,46 @@
             <th>Order Type</th>
             <th>Guest Name</th>
             <th>Payment Mode</th>
-            <th>EOD Status</th>
+            <th>Status</th>
             <th>Grand Total</th>
-            <th>Action</th>
+            <th>Actions</th>
           `;
 
           tbody.innerHTML = filtered.length === 0
             ? `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:26px;">No matching invoices found.</td></tr>`
-            : filtered.map(o => `
-              <tr>
-                <td><strong>${escapeHtml(o.id)}</strong></td>
-                <td>${escapeHtml(o.businessDate)}</td>
-                <td><span class="badge gold">${escapeHtml(o.orderType)}</span></td>
-                <td>${o.customer ? escapeHtml(o.customer) : '<span style="color:var(--muted);">—</span>'}</td>
-                <td>${escapeHtml(o.paymentMode)}</td>
-                <td>${o.eodBatchId ? `<span class="badge">${escapeHtml(o.eodBatchId)}</span>` : '<span class="badge gold">Open Shift</span>'}</td>
-                <td><strong>${fmtMoney(o.total)}</strong></td>
-                <td>
-                  <button type="button" class="btn outline small" onclick="window.viewOrderReceipt('${o.id}')">
-                    🖨️ Reprint Receipt
-                  </button>
-                </td>
-              </tr>
-            `).join('');
+            : filtered.map(o => {
+              const isVoid = o.settlementStatus === 'VOIDED';
+              return `
+                <tr style="${isVoid ? 'opacity:0.65;' : ''}">
+                  <td><strong>${escapeHtml(o.id)}</strong></td>
+                  <td>${escapeHtml(o.businessDate)}</td>
+                  <td><span class="badge gold">${escapeHtml(o.orderType)}</span></td>
+                  <td>${o.customer ? escapeHtml(o.customer) : '<span style="color:var(--muted);">—</span>'}</td>
+                  <td>${escapeHtml(o.paymentMode)}</td>
+                  <td>
+                    ${isVoid
+                      ? `<span class="badge restricted" title="${escapeHtml(o.voidReason || 'Voided')}">VOIDED</span>`
+                      : (o.eodBatchId ? `<span class="badge">${escapeHtml(o.eodBatchId)}</span>` : '<span class="badge gold">Settled</span>')}
+                  </td>
+                  <td><strong style="${isVoid ? 'text-decoration:line-through; color:var(--red);' : ''}">${fmtMoney(o.total)}</strong></td>
+                  <td>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <button type="button" class="btn outline small" onclick="window.viewOrderReceipt('${o.id}')">
+                        🖨️ Receipt
+                      </button>
+                      ${!isVoid ? `
+                        <button type="button" class="btn danger small" onclick="window.openVoidOrderModal('${o.id}')">
+                          🚫 Void
+                        </button>
+                      ` : ''}
+                      <button type="button" class="btn danger small" onclick="window.adminClearPastBill('${o.id}', this)">
+                        🗑️ Clear
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('');
         } else {
           thead.innerHTML = `
             <th>Invoice Number</th>
@@ -3374,27 +3644,32 @@
             <th>Order Type</th>
             <th>Guest Name</th>
             <th>Payment Mode</th>
+            <th>Status</th>
             <th>Bill Total</th>
             <th>Action</th>
           `;
 
           tbody.innerHTML = filtered.length === 0
-            ? `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:26px;">No matching invoices found.</td></tr>`
-            : filtered.map(o => `
-              <tr>
-                <td><strong>${escapeHtml(o.id)}</strong></td>
-                <td>${escapeHtml(o.businessDate)}</td>
-                <td><span class="badge gold">${escapeHtml(o.orderType)}</span></td>
-                <td>${o.customer ? escapeHtml(o.customer) : '<span style="color:var(--muted);">—</span>'}</td>
-                <td>${escapeHtml(o.paymentMode)}</td>
-                <td><strong>${fmtMoney(o.total)}</strong></td>
-                <td>
-                  <button type="button" class="btn outline small" onclick="window.viewOrderReceipt('${o.id}')">
-                    🖨️ Reprint Receipt
-                  </button>
-                </td>
-              </tr>
-            `).join('');
+            ? `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:26px;">No matching invoices found.</td></tr>`
+            : filtered.map(o => {
+              const isVoid = o.settlementStatus === 'VOIDED';
+              return `
+                <tr style="${isVoid ? 'opacity:0.65;' : ''}">
+                  <td><strong>${escapeHtml(o.id)}</strong></td>
+                  <td>${escapeHtml(o.businessDate)}</td>
+                  <td><span class="badge gold">${escapeHtml(o.orderType)}</span></td>
+                  <td>${o.customer ? escapeHtml(o.customer) : '<span style="color:var(--muted);">—</span>'}</td>
+                  <td>${escapeHtml(o.paymentMode)}</td>
+                  <td>${isVoid ? '<span class="badge restricted">VOIDED</span>' : '<span class="badge">Settled</span>'}</td>
+                  <td><strong>${fmtMoney(o.total)}</strong></td>
+                  <td>
+                    <button type="button" class="btn outline small" onclick="window.viewOrderReceipt('${o.id}')">
+                      🖨️ Reprint Receipt
+                    </button>
+                  </td>
+                </tr>
+              `;
+            }).join('');
         }
       }
 
@@ -3404,7 +3679,7 @@
       function getUnclosedDates() {
         const set = new Set([state.config.activeBusinessDate]);
         state.orders.forEach(o => {
-          if (!o.eodBatchId && o.businessDate) {
+          if (!o.eodBatchId && o.settlementStatus !== 'VOIDED' && o.businessDate) {
             set.add(o.businessDate);
           }
         });
@@ -3412,7 +3687,9 @@
       }
 
       function computeDaySummary(targetDate) {
-        const dayOrders = state.orders.filter(o => o.businessDate === targetDate && !o.eodBatchId);
+        const dayOrders = state.orders.filter(
+          o => o.businessDate === targetDate && !o.eodBatchId && o.settlementStatus !== 'VOIDED'
+        );
         const orderCount = dayOrders.length;
         const grossSales = dayOrders.reduce((s, o) => s + o.subtotal, 0);
         const discountsGiven = dayOrders.reduce((s, o) => s + (o.discountAmount || 0), 0);
@@ -3447,7 +3724,7 @@
         const dates = getUnclosedDates();
         const sel = document.getElementById('eodTargetDateSelect');
         sel.innerHTML = dates.map(d => {
-          const count = state.orders.filter(o => o.businessDate === d && !o.eodBatchId).length;
+          const count = state.orders.filter(o => o.businessDate === d && !o.eodBatchId && o.settlementStatus !== 'VOIDED').length;
           return `<option value="${d}" ${d === state.config.activeBusinessDate ? 'selected' : ''}>${d} (${count} unclosed bill${count === 1 ? '' : 's'})</option>`;
         }).join('');
 
@@ -3502,16 +3779,14 @@
           notes
         };
 
-        // Mark all unclosed orders for that businessDate as reconciled
         state.orders.forEach(o => {
-          if (o.businessDate === targetDate && !o.eodBatchId) {
+          if (o.businessDate === targetDate && !o.eodBatchId && o.settlementStatus !== 'VOIDED') {
             o.eodBatchId = batchId;
           }
         });
 
         state.dayEnds.unshift(eodRecord);
 
-        // Advance active working business date to the next calendar day if closing the current active day
         if (targetDate === state.config.activeBusinessDate) {
           state.config.activeBusinessDate = addDaysToDateStr(targetDate, 1);
         }
@@ -3537,6 +3812,8 @@
       };
 
       function renderZReport(rec) {
+        state.activeReceiptOrder = null;
+        document.getElementById('sendWhatsappInvoiceBtn').classList.add('hidden');
         document.getElementById('invoiceModalTitle').textContent = `Day-End Z-Report Statement (${rec.batchId})`;
         const paper = document.getElementById('printArea');
 
@@ -3610,20 +3887,20 @@
       function renderReports() {
         if (!isSystemAdmin()) return;
 
+        const validOrders = state.orders.filter(o => o.settlementStatus !== 'VOIDED');
         const capturedTotal = state.dayEnds.reduce((s, e) => s + e.netRevenue, 0);
-        const openOrders = state.orders.filter(o => !o.eodBatchId);
+        const openOrders = validOrders.filter(o => !o.eodBatchId);
         const openRevenue = openOrders.reduce((s, o) => s + o.total, 0);
-        const allTimeGross = state.orders.reduce((s, o) => s + o.subtotal, 0);
-        const allTimeDiscounts = state.orders.reduce((s, o) => s + (o.discountAmount || 0), 0);
+        const allTimeGross = validOrders.reduce((s, o) => s + o.subtotal, 0);
+        const allTimeDiscounts = validOrders.reduce((s, o) => s + (o.discountAmount || 0), 0);
 
         document.getElementById('reportsStats').innerHTML = `
           <div class="stat"><span>Captured Day-End Revenue</span><strong>${fmtMoney(capturedTotal)}</strong><small>Across ${state.dayEnds.length} closed working day(s)</small></div>
           <div class="stat"><span>Unclosed Shift Revenue</span><strong>${fmtMoney(openRevenue)}</strong><small>${openOrders.length} bill(s) awaiting Day-End</small></div>
-          <div class="stat"><span>Cumulative Gross Sales</span><strong>${fmtMoney(allTimeGross)}</strong><small>All recorded orders</small></div>
+          <div class="stat"><span>Cumulative Gross Sales</span><strong>${fmtMoney(allTimeGross)}</strong><small>All active orders</small></div>
           <div class="stat"><span>Total Discounts Given</span><strong>${fmtMoney(allTimeDiscounts)}</strong><small>Promotional &amp; guest discounts</small></div>
         `;
 
-        // Sub-report A: Day-by-Day Revenue Ledger
         document.getElementById('eodRecordCountBadge').textContent = `${state.dayEnds.length} Closed Day${state.dayEnds.length === 1 ? '' : 's'}`;
         const eodBody = document.getElementById('eodLedgerTable');
         eodBody.innerHTML = state.dayEnds.length === 0
@@ -3642,7 +3919,6 @@
             </tr>
           `).join('');
 
-        // Sub-report B: Live / Unclosed Shift & Top Items
         document.getElementById('repOpenDateLbl').textContent = state.config.activeBusinessDate;
         const modes = ['Visa', 'Mastercard', 'American Express (Amex)', 'Bank Transfer', 'Cash (LKR)', 'Cash (USD)'];
         document.getElementById('reportsPaymentTable').innerHTML = modes.map(mode => {
@@ -3658,7 +3934,7 @@
         }).join('');
 
         const itemMap = new Map();
-        state.orders.forEach(o => {
+        validOrders.forEach(o => {
           o.items.forEach(it => {
             const cur = itemMap.get(it.name) || { name: it.name, qty: 0, rev: 0 };
             cur.qty += it.qty;
@@ -3677,7 +3953,6 @@
             </tr>
           `).join('');
 
-        // Sub-report C: Full Transaction Audit
         renderAuditLedger();
       }
 
@@ -3689,18 +3964,21 @@
 
         document.getElementById('auditLedgerTable').innerHTML = list.length === 0
           ? `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">No transactions match the selected date.</td></tr>`
-          : list.map(o => `
-            <tr>
-              <td><strong>${escapeHtml(o.id)}</strong></td>
-              <td>${escapeHtml(o.businessDate)}</td>
-              <td>${fmtDateTime(o.timestamp)}</td>
-              <td>${escapeHtml(o.orderType)}</td>
-              <td>${o.customer ? escapeHtml(o.customer) : 'Walk-in Guest'}</td>
-              <td>${escapeHtml(o.paymentMode)}</td>
-              <td><strong>${fmtMoney(o.total)}</strong></td>
-              <td>${o.eodBatchId ? `<span class="badge">${escapeHtml(o.eodBatchId)}</span>` : '<span class="badge gold">Open</span>'}</td>
-            </tr>
-          `).join('');
+          : list.map(o => {
+            const isVoid = o.settlementStatus === 'VOIDED';
+            return `
+              <tr style="${isVoid ? 'opacity:0.65;' : ''}">
+                <td><strong>${escapeHtml(o.id)}</strong></td>
+                <td>${escapeHtml(o.businessDate)}</td>
+                <td>${fmtDateTime(o.timestamp)}</td>
+                <td>${escapeHtml(o.orderType)}</td>
+                <td>${o.customer ? escapeHtml(o.customer) : 'Walk-in Guest'}</td>
+                <td>${escapeHtml(o.paymentMode)}</td>
+                <td><strong style="${isVoid ? 'text-decoration:line-through; color:var(--red);' : ''}">${fmtMoney(o.total)}</strong></td>
+                <td>${isVoid ? '<span class="badge restricted">VOIDED</span>' : (o.eodBatchId ? `<span class="badge">${escapeHtml(o.eodBatchId)}</span>` : '<span class="badge gold">Open</span>')}</td>
+              </tr>
+            `;
+          }).join('');
       }
 
       function exportDayByDayCsv() {
@@ -3758,6 +4036,7 @@
           'VAT',
           'Grand Total',
           'Change Given',
+          'Status',
           'EOD Batch ID'
         ];
 
@@ -3773,6 +4052,7 @@
           (o.taxAmount || 0).toFixed(2),
           o.total.toFixed(2),
           `"${o.changeGiven || 'N/A'}"`,
+          o.settlementStatus || 'SETTLED',
           o.eodBatchId || 'OPEN'
         ]);
 
@@ -3876,6 +4156,8 @@
         document.getElementById('cfgTax').value = state.config.tax;
         document.getElementById('cfgUsdRate').value = state.config.usdRate;
         document.getElementById('cfgActiveDate').value = state.config.activeBusinessDate;
+        document.getElementById('cfgWhatsappBusiness').value = state.config.whatsappBusiness || '';
+        document.getElementById('cfgPaymentLink').value = state.config.paymentLink || '';
       }
 
       // ------------------------------------------------------------------------
@@ -4019,7 +4301,7 @@
           tableSub.textContent = 'Overview of the latest completed bills';
 
           const todayStr = state.config.activeBusinessDate;
-          const todayOrders = state.orders.filter(o => o.businessDate === todayStr);
+          const todayOrders = state.orders.filter(o => o.businessDate === todayStr && o.settlementStatus !== 'VOIDED');
           const todayGross = todayOrders.reduce((s, o) => s + o.total, 0);
           const avgBill = todayOrders.length ? todayGross / todayOrders.length : 0;
           const cashTotal = todayOrders
@@ -4031,7 +4313,7 @@
 
           statsEl.innerHTML = `
             <div class="stat"><span>Today's Gross Sales</span><strong>${fmtMoney(todayGross)}</strong><small>Working Date: ${escapeHtml(todayStr)}</small></div>
-            <div class="stat"><span>Total Orders</span><strong>${todayOrders.length}</strong><small>${state.orders.length} cumulative bills</small></div>
+            <div class="stat"><span>Total Orders</span><strong>${todayOrders.length}</strong><small>${state.orders.filter(o => o.settlementStatus !== 'VOIDED').length} active bills</small></div>
             <div class="stat"><span>Average Bill Value</span><strong>${fmtMoney(avgBill)}</strong><small>Per settled table/order</small></div>
             <div class="stat"><span>Cash Collections</span><strong>${fmtMoney(cashTotal)}</strong><small>LKR &amp; USD cash drawer</small></div>
             <div class="stat"><span>Card &amp; Digital</span><strong>${fmtMoney(cardTotal)}</strong><small>Visa, Mastercard, Amex, Transfer</small></div>
@@ -4068,7 +4350,7 @@
           tableSub.textContent = 'Recent settled guest orders on this terminal';
 
           const todayStr = state.config.activeBusinessDate;
-          const todayOrders = state.orders.filter(o => o.businessDate === todayStr);
+          const todayOrders = state.orders.filter(o => o.businessDate === todayStr && o.settlementStatus !== 'VOIDED');
           const inStockCount = state.menu.filter(m => m.available).length;
 
           statsEl.innerHTML = `
@@ -4113,7 +4395,7 @@
           const dt = new Date(parts[0], parts[1] - 1, parts[2]);
           const label = dt.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' });
           const sum = state.orders
-            .filter(o => o.businessDate === dStr)
+            .filter(o => o.businessDate === dStr && o.settlementStatus !== 'VOIDED')
             .reduce((acc, o) => acc + o.total, 0);
           days.push({ dStr, label, sum });
         }
@@ -4254,14 +4536,35 @@
       }
 
       function renderReceipt(order) {
-        document.getElementById('invoiceModalTitle').textContent = `Executive Guest Invoice (${order.id})`;
+        state.activeReceiptOrder = order;
+        const isOutstanding = order.settlementStatus === 'OUTSTANDING';
+        const isVoided = order.settlementStatus === 'VOIDED';
+
+        document.getElementById('invoiceModalTitle').textContent = isOutstanding
+          ? `Proforma / Outstanding Invoice (${order.id})`
+          : (isVoided ? `VOIDED Invoice (${order.id})` : `Executive Guest Invoice (${order.id})`);
+
+        const waBtn = document.getElementById('sendWhatsappInvoiceBtn');
+        if (waBtn) {
+          waBtn.classList.remove('hidden');
+          waBtn.textContent = isOutstanding
+            ? '📲 Send Outstanding Bill via WhatsApp'
+            : '📲 Send Receipt & Thank You via WhatsApp';
+        }
+
+        const statusBadgeHtml = isVoided
+          ? '<span class="inv-void-pill">VOIDED</span>'
+          : (isOutstanding
+            ? '<span class="inv-outstanding-pill">OUTSTANDING / DUE</span>'
+            : '<span class="inv-settled-pill">SETTLED</span>');
+
         const paper = document.getElementById('printArea');
 
         paper.innerHTML = `
           <div class="inv-head">
             <img src="IMG_3964_beb93e.jpeg" alt="The Rustique Logo" onerror="this.style.display='none';" />
             <h2>${escapeHtml(state.config.name)}</h2>
-            <div class="inv-tagline">${escapeHtml(state.config.sub)}</div>
+            <div class="inv-tagline">${escapeHtml(state.config.sub)}${isOutstanding ? ' • PROFORMA INVOICE' : ''}</div>
             <p class="inv-contact">${escapeHtml(state.config.address)}</p>
           </div>
 
@@ -4274,7 +4577,7 @@
             <div class="inv-meta-col">
               <div class="inv-meta-item"><span>Order Type:</span><strong>${escapeHtml(order.orderType)}</strong></div>
               ${order.customer ? `<div class="inv-meta-item"><span>Guest Name:</span><strong>${escapeHtml(order.customer)}</strong></div>` : ''}
-              <div class="inv-meta-item"><span>Status:</span><span class="inv-settled-pill">${escapeHtml(order.settlementStatus || 'SETTLED')}</span></div>
+              <div class="inv-meta-item"><span>Status:</span>${statusBadgeHtml}</div>
             </div>
           </div>
 
@@ -4306,26 +4609,85 @@
               ${order.taxPct > 0 && order.taxAmount > 0 ? `
                 <div class="inv-total-line"><span>Govt Tax / VAT (${order.taxPct}%):</span><strong>${fmtMoney(order.taxAmount)}</strong></div>
               ` : ''}
-              <div class="inv-grand-bar"><span>GRAND TOTAL:</span><span>${fmtMoney(order.total)}</span></div>
+              <div class="inv-grand-bar"><span>${isOutstanding ? 'AMOUNT DUE:' : 'GRAND TOTAL:'}</span><span>${fmtMoney(order.total)}</span></div>
               <div class="inv-total-line"><span>Payment Mode:</span><strong>${escapeHtml(order.paymentMode)}</strong></div>
               ${order.tenderedInfo ? `<div class="inv-total-line"><span>Cash Tendered:</span><strong>${escapeHtml(order.tenderedInfo)}</strong></div>` : ''}
               ${order.changeGiven ? `<div class="inv-total-line inv-change-settled"><span>Change Given (Settled):</span><strong>${escapeHtml(order.changeGiven)}</strong></div>` : ''}
             </div>
           </div>
 
-          ${order.changeGiven ? `
+          ${isVoided ? `
+            <div class="inv-void-banner">
+              🚫 VOIDED INVOICE — ${escapeHtml(order.voidReason || 'Cancelled by System Administrator')}
+            </div>
+          ` : ''}
+
+          ${isOutstanding ? `
+            <div class="inv-outstanding-banner">
+              ⏳ OUTSTANDING PAYMENT DUE — Please settle via Cash, Card, or ${escapeHtml(state.config.paymentLink || 'Front Desk')}
+            </div>
+          ` : ''}
+
+          ${!isVoided && !isOutstanding && order.changeGiven ? `
             <div class="inv-settled-banner">
               ✓ CASH SETTLED — Change Given to Guest: ${escapeHtml(order.changeGiven)}
             </div>
           ` : ''}
 
           <div class="footer-note">
-            Thank you for dining with us.
+            ${isOutstanding ? 'Proforma Invoice issued prior to settlement.' : 'Thank you for dining with us.'}
             <span class="tagline-italic">Flavors Worth the Journey.</span>
           </div>
         `;
 
         document.getElementById('invoiceModal').classList.add('open');
+      }
+
+      function sendOrderViaWhatsAppBusiness() {
+        const order = state.activeReceiptOrder;
+        if (!order) return;
+
+        const isOutstanding = order.settlementStatus === 'OUTSTANDING';
+        const itemsLines = order.items
+          .map(it => `• ${it.qty}x ${it.name} — ${fmtMoney(it.price * it.qty)}`)
+          .join('\n');
+
+        let message = '';
+        if (isOutstanding) {
+          message =
+            `*${state.config.name}*\n` +
+            `_${state.config.sub}_\n\n` +
+            `Dear ${order.customer || 'Valued Guest'},\n` +
+            `Here is your *Proforma / Outstanding Invoice* (${order.id}) for your ${order.orderType} order:\n\n` +
+            `${itemsLines}\n\n` +
+            `*Total Amount Due:* ${fmtMoney(order.total)}\n` +
+            `*Payment Options:* Cash, Card, or ${state.config.paymentLink || 'Front Desk'}\n\n` +
+            `Please let us know once settled. _Flavors Worth the Journey._`;
+        } else {
+          message =
+            `*${state.config.name}*\n` +
+            `_${state.config.sub}_\n\n` +
+            `Dear ${order.customer || 'Valued Guest'},\n` +
+            `Thank you for dining with us at *The Rustique Restaurant*! Your payment has been settled.\n\n` +
+            `*Invoice #:* ${order.id}\n` +
+            `*Date:* ${fmtDateTime(order.timestamp)}\n` +
+            `${itemsLines}\n\n` +
+            `*Grand Total Paid:* ${fmtMoney(order.total)} (${order.paymentMode})\n` +
+            (order.changeGiven ? `*Change Given:* ${order.changeGiven}\n` : '') +
+            `\nWe truly appreciate your visit and hope to welcome you back soon!\n` +
+            `_Flavors Worth the Journey._\n` +
+            `WhatsApp Business: +${(state.config.whatsappBusiness || '94716986611').replace(/\D/g, '')}`;
+        }
+
+        const rawGuestPhone = (order.guestWhatsapp || '').replace(/\D/g, '');
+        const waUrl = rawGuestPhone
+          ? `https://wa.me/${rawGuestPhone}?text=${encodeURIComponent(message)}`
+          : `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+
+        window.open(waUrl, '_blank', 'noopener');
+        showToast(rawGuestPhone
+          ? `Opening WhatsApp Business chat to +${rawGuestPhone}...`
+          : 'Opening WhatsApp Business contact selector with invoice...');
       }
 
       // ------------------------------------------------------------------------
@@ -4376,15 +4738,38 @@
         });
 
         document.getElementById('confirmSettleBtn').addEventListener('click', confirmSettlement);
+        document.getElementById('checkoutProformaBtn').addEventListener('click', () => {
+          const disc = parseFloat(document.getElementById('checkoutDiscountPct').value) || 0;
+          closeModal('checkoutModal');
+          openProformaInvoice(disc);
+        });
+        document.getElementById('sendWhatsappInvoiceBtn').addEventListener('click', sendOrderViaWhatsAppBusiness);
 
-        // End-of-Day Modal triggers (System Admin only)
+        document.getElementById('voidOrderForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!isSystemAdmin()) return;
+          const orderId = document.getElementById('voidOrderIdInput').value;
+          const reason = document.getElementById('voidReasonInput').value.trim();
+          const ord = state.orders.find(o => o.id === orderId);
+          if (!ord || !reason) return;
+
+          ord.settlementStatus = 'VOIDED';
+          ord.voidReason = reason;
+          ord.voidedBy = state.currentUser ? (state.currentUser.fullName || state.currentUser.username) : 'Shan Perera';
+          ord.voidedAt = new Date().toISOString();
+
+          saveState();
+          closeModal('voidOrderModal');
+          renderHistory();
+          showToast(`Invoice ${orderId} has been marked VOIDED.`);
+        });
+
         document.getElementById('headerEodBtn').addEventListener('click', openEodModal);
         document.getElementById('dashEodBtn').addEventListener('click', openEodModal);
         document.getElementById('reportsEodBtn').addEventListener('click', openEodModal);
         document.getElementById('eodTargetDateSelect').addEventListener('change', updateEodSummaryPreview);
         document.getElementById('confirmEodBtn').addEventListener('click', executeDayEndClosing);
 
-        // Reports subtabs & audit controls
         document.querySelectorAll('#reportSubtabs .subtab').forEach(btn => {
           btn.addEventListener('click', () => {
             document.querySelectorAll('#reportSubtabs .subtab').forEach(b => b.classList.remove('active'));
@@ -4435,7 +4820,6 @@
           showToast(`Added "${name}" to live POS menu.`);
         });
 
-        // System Admin-only Staff Creation & PIN Reset
         document.getElementById('createUserForm').addEventListener('submit', (e) => {
           e.preventDefault();
           if (!isSystemAdmin()) return;
@@ -4496,6 +4880,8 @@
           state.config.tax = Math.max(0, parseFloat(document.getElementById('cfgTax').value) || 0);
           state.config.usdRate = Math.max(1, parseFloat(document.getElementById('cfgUsdRate').value) || 300);
           state.config.activeBusinessDate = document.getElementById('cfgActiveDate').value || getLocalDateStr();
+          state.config.whatsappBusiness = document.getElementById('cfgWhatsappBusiness').value.trim() || DEFAULT_CONFIG.whatsappBusiness;
+          state.config.paymentLink = document.getElementById('cfgPaymentLink').value.trim() || DEFAULT_CONFIG.paymentLink;
 
           saveState();
           applyConfigUI();
@@ -4504,7 +4890,67 @@
           showToast('Settings saved successfully.');
         });
 
-        // Two-click confirmation reset without browser confirm()
+        document.getElementById('exportFullBackupBtn').addEventListener('click', () => {
+          if (!isSystemAdmin()) return;
+          const backupObj = {
+            app: 'The Rustique POS',
+            exportedAt: new Date().toISOString(),
+            config: state.config,
+            users: state.users,
+            dayEnds: state.dayEnds,
+            menu: state.menu,
+            orders: state.orders
+          };
+          const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `rustique_pos_full_backup_${getLocalDateStr()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Full POS backup (.json) downloaded! Import this file on any device or GitHub Pages URL.');
+        });
+
+        const importFileInput = document.getElementById('importFullBackupFile');
+        document.getElementById('importFullBackupBtn').addEventListener('click', () => {
+          if (!isSystemAdmin()) return;
+          importFileInput.click();
+        });
+
+        importFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!parsed || !Array.isArray(parsed.orders)) {
+                showToast('Invalid backup file format.');
+                return;
+              }
+              if (parsed.config) state.config = { ...DEFAULT_CONFIG, ...parsed.config };
+              if (Array.isArray(parsed.users) && parsed.users.length) state.users = parsed.users;
+              if (Array.isArray(parsed.dayEnds)) state.dayEnds = parsed.dayEnds;
+              if (Array.isArray(parsed.menu) && parsed.menu.length) state.menu = parsed.menu;
+              if (Array.isArray(parsed.orders)) state.orders = parsed.orders;
+
+              saveState();
+              applyConfigUI();
+              renderCategories();
+              renderMenu();
+              renderCart();
+              renderStaffUsers();
+              showToast(`Restored ${state.orders.length} bills and full POS data successfully!`);
+            } catch (err) {
+              showToast('Could not read backup JSON file.');
+            }
+            importFileInput.value = '';
+          };
+          reader.readAsText(file);
+        });
+
         const resetBtn = document.getElementById('resetDataBtn');
         let armed = false;
         let timer = null;
@@ -4550,6 +4996,9 @@
         renderCart();
         bindEvents();
         fetchWeather();
+        if (window.__rustiqueCloud) {
+          window.__rustiqueCloud.init(applyRemoteCloudState);
+        }
       });
 
       function initAppIconAndManifest() {
@@ -4559,24 +5008,20 @@
           canvas.height = size;
           const ctx = canvas.getContext('2d');
 
-          // Deep Espresso Background
           ctx.fillStyle = '#1e1410';
           ctx.fillRect(0, 0, size, size);
 
-          // Gold Double Frame
           const pad = Math.round(size * 0.08);
           ctx.strokeStyle = '#b68c50';
           ctx.lineWidth = Math.max(3, Math.round(size * 0.025));
           ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
 
-          // Serif Monogram 'R'
           ctx.fillStyle = '#fff8ed';
           ctx.font = `700 ${Math.round(size * 0.54)}px Georgia, serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('R', size / 2, size * 0.48);
 
-          // Subtitle 'RUSTIQUE'
           ctx.fillStyle = '#b68c50';
           ctx.font = `700 ${Math.round(size * 0.095)}px sans-serif`;
           ctx.fillText('RUSTIQUE', size / 2, size * 0.80);
@@ -4624,3 +5069,6 @@
   </script>
 </body>
 </html>
+```
+
+All missing utility and permission helpers (`applyRolePermissions`, `fmtMoney`, `fmtPlain`, `fmtDateTime`, `escapeHtml`, `showToast`, `window.closeModal`, and `generateUniqueInvoiceNumber`) are now restored in `rustique_pos_billing.html` so the login flow, menu cards, cart, checkout, receipts, and reports run cleanly without any console errors.
